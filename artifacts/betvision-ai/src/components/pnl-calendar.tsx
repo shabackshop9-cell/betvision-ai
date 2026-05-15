@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
 import { useGetDailyPnl, getGetDailyPnlQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { motion } from "framer-motion";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -15,295 +14,283 @@ interface DayData {
   losses: number;
 }
 
-function getCellColor(profit: number, maxAbs: number): string {
-  if (maxAbs === 0) return "bg-muted/40";
+function getCellStyle(profit: number, maxAbs: number): React.CSSProperties {
+  if (maxAbs === 0) return { background: "rgba(255,255,255,0.04)" };
   const intensity = Math.min(Math.abs(profit) / maxAbs, 1);
   if (profit > 0) {
-    if (intensity > 0.75) return "bg-primary";
-    if (intensity > 0.45) return "bg-primary/70";
-    if (intensity > 0.2) return "bg-primary/40";
-    return "bg-primary/20";
+    const alpha = intensity > 0.75 ? 1 : intensity > 0.45 ? 0.65 : intensity > 0.2 ? 0.35 : 0.18;
+    return {
+      background: `rgba(0,255,135,${alpha})`,
+      boxShadow: intensity > 0.45 ? `0 0 6px rgba(0,255,135,${alpha * 0.6})` : "none",
+    };
   }
   if (profit < 0) {
-    if (intensity > 0.75) return "bg-destructive";
-    if (intensity > 0.45) return "bg-destructive/70";
-    if (intensity > 0.2) return "bg-destructive/40";
-    return "bg-destructive/20";
+    const alpha = intensity > 0.75 ? 0.9 : intensity > 0.45 ? 0.6 : intensity > 0.2 ? 0.35 : 0.18;
+    return {
+      background: `rgba(255,60,60,${alpha})`,
+      boxShadow: intensity > 0.45 ? `0 0 6px rgba(255,60,60,${alpha * 0.5})` : "none",
+    };
   }
-  return "bg-muted/40";
+  return { background: "rgba(255,255,255,0.04)" };
 }
 
-interface TooltipProps {
-  day: DayData;
-  x: number;
-  y: number;
-}
+interface TooltipState { day: DayData; x: number; y: number }
 
-function Tooltip({ day, x, y }: TooltipProps) {
+function DayTooltip({ day, x, y }: TooltipState) {
   const date = new Date(day.date + "T12:00:00");
   const label = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   return (
     <div
-      className="fixed z-50 pointer-events-none bg-card border border-border rounded-lg shadow-xl p-3 text-xs min-w-[160px]"
-      style={{ left: Math.min(x + 12, window.innerWidth - 180), top: y - 10 }}
+      className="fixed z-50 pointer-events-none rounded-xl shadow-2xl p-3 text-xs min-w-[160px]"
+      style={{
+        left: Math.min(x + 14, window.innerWidth - 185),
+        top: y - 8,
+        background: "hsl(222,40%,8%)",
+        border: "1px solid rgba(255,255,255,0.1)",
+        backdropFilter: "blur(20px)",
+      }}
     >
-      <div className="font-medium text-foreground mb-2">{label}</div>
+      <div className="font-semibold mb-2" style={{ color: "hsl(210,40%,90%)" }}>{label}</div>
       <div className="space-y-1">
         <div className="flex justify-between gap-4">
-          <span className="text-muted-foreground">Net P&L</span>
-          <span className={`font-mono font-semibold ${day.profit > 0 ? "text-primary" : day.profit < 0 ? "text-destructive" : "text-muted-foreground"}`}>
-            {day.profit > 0 ? "+" : ""}{day.profit.toFixed(2)}
+          <span className="text-muted-foreground">P&L</span>
+          <span className="font-mono font-bold" style={{ color: day.profit >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)" }}>
+            {day.profit >= 0 ? "+" : ""}${day.profit.toFixed(2)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
           <span className="text-muted-foreground">Bets</span>
           <span className="font-mono">{day.bets}</span>
         </div>
-        {day.bets > 0 && (
-          <div className="flex justify-between gap-4">
-            <span className="text-muted-foreground">Record</span>
-            <span className="font-mono">
-              <span className="text-primary">{day.wins}W</span>
-              {" / "}
-              <span className="text-destructive">{day.losses}L</span>
-            </span>
-          </div>
-        )}
+        <div className="flex justify-between gap-4">
+          <span className="text-muted-foreground">Record</span>
+          <span>
+            <span className="font-bold" style={{ color: "hsl(152,100%,50%)" }}>{day.wins}W</span>
+            {" / "}
+            <span className="font-bold" style={{ color: "hsl(0,84%,60%)" }}>{day.losses}L</span>
+          </span>
+        </div>
       </div>
     </div>
   );
 }
 
 export function PnlCalendar() {
-  const { data: pnlData, isLoading } = useGetDailyPnl({
-    query: { queryKey: getGetDailyPnlQueryKey() },
-  });
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
-  const [year, setYear] = useState(() => new Date().getFullYear());
-  const [tooltip, setTooltip] = useState<{ day: DayData; x: number; y: number } | null>(null);
+  const { data: pnlData, isLoading } = useGetDailyPnl(
+    { year },
+    { query: { queryKey: getGetDailyPnlQueryKey({ year }) } }
+  );
 
-  const { dayMap, weeks, monthLabels, maxAbs, yearTotals } = useMemo(() => {
+  const { weeks, monthLabels, dayMap, maxAbs, yearSummary } = useMemo(() => {
+    const items: DayData[] = pnlData ?? [];
     const dayMap: Record<string, DayData> = {};
-    for (const d of pnlData ?? []) dayMap[d.date] = d;
+    items.forEach((d) => { dayMap[d.date] = d; });
 
-    // Build the full grid for the selected year
+    const maxAbs = Math.max(...items.map((d) => Math.abs(d.profit)), 1);
+
+    const yearSummary = {
+      profit: items.reduce((s, d) => s + d.profit, 0),
+      bets: items.reduce((s, d) => s + d.bets, 0),
+      wins: items.reduce((s, d) => s + d.wins, 0),
+      losses: items.reduce((s, d) => s + d.losses, 0),
+      activeDays: items.length,
+    };
+
+    // Build week columns
     const jan1 = new Date(year, 0, 1);
+    const startOffset = jan1.getDay();
     const dec31 = new Date(year, 11, 31);
-
-    // Start on the Sunday on or before Jan 1
-    const start = new Date(jan1);
-    start.setDate(start.getDate() - start.getDay());
-
-    // End on the Saturday on or after Dec 31
-    const end = new Date(dec31);
-    end.setDate(end.getDate() + (6 - end.getDay()));
+    const totalDays = startOffset + ((dec31.getTime() - jan1.getTime()) / 86400000 + 1);
+    const totalWeeks = Math.ceil(totalDays / 7);
 
     const weeks: (string | null)[][] = [];
-    const monthLabels: { month: string; col: number }[] = [];
-    let col = 0;
-    let lastMonth = -1;
-
-    const cursor = new Date(start);
-    while (cursor <= end) {
+    for (let w = 0; w < totalWeeks; w++) {
       const week: (string | null)[] = [];
       for (let d = 0; d < 7; d++) {
-        const dateStr = cursor.toISOString().slice(0, 10);
-        // Only include days in the target year
-        week.push(cursor.getFullYear() === year ? dateStr : null);
-
-        if (cursor.getDay() === 0 && cursor.getFullYear() === year) {
-          const m = cursor.getMonth();
-          if (m !== lastMonth) {
-            monthLabels.push({ month: MONTHS[m], col });
-            lastMonth = m;
-          }
+        const dayIndex = w * 7 + d - startOffset;
+        if (dayIndex < 0 || dayIndex > dec31.getDate() + (dec31.getMonth() > 0 ? new Date(year, dec31.getMonth(), 0).getDate() : 0) - 1) {
+          const date = new Date(year, 0, dayIndex + 1);
+          if (date.getFullYear() !== year) { week.push(null); continue; }
         }
-        cursor.setDate(cursor.getDate() + 1);
+        const date = new Date(year, 0, dayIndex + 1);
+        if (date.getFullYear() !== year) { week.push(null); }
+        else { week.push(date.toISOString().slice(0, 10)); }
       }
       weeks.push(week);
-      if (week.some((d) => d !== null)) col++;
     }
 
-    const yearDays = Object.entries(dayMap).filter(([d]) => d.startsWith(String(year)));
-    const profits = yearDays.map(([, v]) => v.profit);
-    const maxAbs = Math.max(...profits.map(Math.abs), 1);
+    // Month label positions
+    const monthLabels: { month: string; col: number }[] = [];
+    for (let m = 0; m < 12; m++) {
+      const d1 = new Date(year, m, 1);
+      const dayOfYear = Math.floor((d1.getTime() - jan1.getTime()) / 86400000);
+      const col = Math.floor((dayOfYear + startOffset) / 7);
+      monthLabels.push({ month: MONTHS[m], col });
+    }
 
-    const totalProfit = profits.reduce((s, p) => s + p, 0);
-    const totalBets = yearDays.reduce((s, [, v]) => s + v.bets, 0);
-    const totalWins = yearDays.reduce((s, [, v]) => s + v.wins, 0);
-    const totalLosses = yearDays.reduce((s, [, v]) => s + v.losses, 0);
-    const activeDays = yearDays.length;
-
-    return { dayMap, weeks, monthLabels, maxAbs, yearTotals: { totalProfit, totalBets, totalWins, totalLosses, activeDays } };
+    return { weeks, monthLabels, dayMap, maxAbs, yearSummary };
   }, [pnlData, year]);
 
-  const currentYear = new Date().getFullYear();
-
-  if (isLoading) {
-    return (
-      <Card className="bg-card border-border">
-        <CardHeader className="border-b border-border/50 pb-4">
-          <CardTitle className="text-base flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-primary" />
-            P&L Calendar
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-6">
-          <Skeleton className="h-40 w-full rounded" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Build column-major weeks (each week is a column of 7 days Sun→Sat)
-  const gridCols = weeks.length;
-
   return (
-    <Card className="bg-card border-border">
-      <CardHeader className="border-b border-border/50 pb-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-primary" />
-            P&L Calendar
-          </CardTitle>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setYear((y) => y - 1)}
-              className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="font-mono text-sm font-medium w-12 text-center">{year}</span>
-            <button
-              onClick={() => setYear((y) => y + 1)}
-              disabled={year >= currentYear}
-              className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 disabled:pointer-events-none"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+      className="rounded-2xl overflow-hidden"
+      style={{
+        background: "rgba(255,255,255,0.025)",
+        border: "1px solid rgba(255,255,255,0.07)",
+      }}
+    >
+      {/* Header */}
+      <div className="px-6 py-4 flex items-center justify-between"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="flex items-center gap-2">
+          <div className="h-7 w-7 rounded-lg flex items-center justify-center"
+            style={{ background: "rgba(0,255,135,0.1)" }}>
+            <CalendarDays className="h-3.5 w-3.5 text-primary" />
           </div>
+          <span className="font-bold text-sm">P&L Calendar</span>
         </div>
-      </CardHeader>
-
-      <CardContent className="p-6 space-y-5">
-        {/* Year summary */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className={`text-lg font-mono font-bold ${yearTotals.totalProfit > 0 ? "text-primary" : yearTotals.totalProfit < 0 ? "text-destructive" : "text-foreground"}`}>
-              {yearTotals.totalProfit >= 0 ? "+" : ""}{yearTotals.totalProfit.toFixed(0)}
-            </div>
-            <div className="text-xs text-muted-foreground mt-0.5">Net P&L</div>
-          </div>
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className="text-lg font-mono font-bold">{yearTotals.totalBets}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Total Bets</div>
-          </div>
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className="text-lg font-mono font-bold text-primary">{yearTotals.totalWins}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Wins</div>
-          </div>
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className="text-lg font-mono font-bold text-destructive">{yearTotals.totalLosses}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Losses</div>
-          </div>
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className="text-lg font-mono font-bold">{yearTotals.activeDays}</div>
-            <div className="text-xs text-muted-foreground mt-0.5">Active Days</div>
-          </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setYear((y) => y - 1)}
+            className="h-8 w-8 rounded-lg flex items-center justify-center transition-all"
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+          >
+            <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+          </button>
+          <span className="text-sm font-mono font-bold w-12 text-center">{year}</span>
+          <button
+            onClick={() => setYear((y) => y + 1)}
+            className="h-8 w-8 rounded-lg flex items-center justify-center transition-all"
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+          >
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </button>
         </div>
+      </div>
 
-        {/* Calendar grid */}
-        <div className="overflow-x-auto">
-          <div style={{ minWidth: `${weeks.length * 14 + 36}px` }}>
-            {/* Day labels + grid side by side */}
-            <div className="flex gap-1">
-              {/* Day-of-week labels column */}
-              <div className="flex flex-col shrink-0" style={{ width: "28px" }}>
-                {/* Spacer for month row */}
-                <div className="h-4 mb-1" />
-                {DAYS.map((day, i) => (
-                  <div
-                    key={day}
-                    className="text-xs text-muted-foreground font-mono flex items-center"
-                    style={{ height: "14px", visibility: i % 2 === 1 ? "visible" : "hidden" }}
-                  >
-                    {day.slice(0, 3)}
-                  </div>
-                ))}
+      <div className="px-6 py-5 space-y-5">
+        {/* Summary Tiles */}
+        {!isLoading && (
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+            {[
+              { label: "Net P&L", value: `${yearSummary.profit >= 0 ? "+" : ""}$${yearSummary.profit.toFixed(0)}`, color: yearSummary.profit >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)" },
+              { label: "Total Bets", value: `${yearSummary.bets}`, color: "hsl(210,40%,90%)" },
+              { label: "Wins", value: `${yearSummary.wins}`, color: "hsl(152,100%,50%)" },
+              { label: "Losses", value: `${yearSummary.losses}`, color: "hsl(0,84%,60%)" },
+              { label: "Active Days", value: `${yearSummary.activeDays}`, color: "hsl(215,20%,65%)" },
+            ].map((s) => (
+              <div key={s.label} className="rounded-xl p-3 text-center"
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                <div className="text-lg font-mono font-bold" style={{ color: s.color }}>{s.value}</div>
+                <div className="text-[10px] text-muted-foreground/60 mt-0.5">{s.label}</div>
               </div>
+            ))}
+          </div>
+        )}
 
-              {/* Weeks + month labels */}
-              <div className="flex flex-col flex-1">
-                {/* Month labels row */}
-                <div className="relative h-4 mb-1">
-                  {monthLabels.map(({ month, col }) => (
-                    <span
-                      key={month}
-                      className="absolute text-xs text-muted-foreground font-mono"
-                      style={{ left: `${col * 14}px`, top: 0 }}
-                    >
-                      {month}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Week columns */}
-                <div className="flex gap-0.5">
-                  {weeks.map((week, wi) => (
-                    <div key={wi} className="flex flex-col gap-0.5">
-                      {week.map((dateStr, di) => {
-                        if (!dateStr) {
-                          return <div key={di} style={{ width: "12px", height: "12px" }} className="rounded-sm opacity-0" />;
-                        }
-                        const data = dayMap[dateStr];
-                        const color = data ? getCellColor(data.profit, maxAbs) : "bg-muted/20";
-                        const isToday = dateStr === new Date().toISOString().slice(0, 10);
-
-                        return (
-                          <div
-                            key={di}
-                            style={{ width: "12px", height: "12px" }}
-                            className={`rounded-sm transition-colors cursor-default ${color} ${isToday ? "ring-1 ring-foreground/50" : ""}`}
-                            onMouseEnter={(e) => {
-                              if (data) setTooltip({ day: data, x: e.clientX, y: e.clientY });
-                            }}
-                            onMouseLeave={() => setTooltip(null)}
-                            onMouseMove={(e) => {
-                              if (data) setTooltip((t) => t ? { ...t, x: e.clientX, y: e.clientY } : null);
-                            }}
-                          />
-                        );
-                      })}
+        {/* Calendar */}
+        {isLoading ? (
+          <div className="h-28 rounded-xl skeleton-shimmer" />
+        ) : (
+          <div className="overflow-x-auto">
+            <div style={{ minWidth: `${weeks.length * 14 + 36}px` }}>
+              <div className="flex gap-1">
+                {/* Day labels */}
+                <div className="flex flex-col shrink-0" style={{ width: "28px" }}>
+                  <div className="h-5 mb-1" />
+                  {DAYS.map((day, i) => (
+                    <div key={day} className="flex items-center text-[10px] text-muted-foreground/50 font-mono"
+                      style={{ height: "13px", visibility: i % 2 === 1 ? "visible" : "hidden" }}>
+                      {day.slice(0, 3)}
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
 
-            {/* Legend */}
-            <div className="flex items-center gap-2 mt-4 justify-end flex-wrap">
-              <span className="text-xs text-muted-foreground">Less</span>
-              <div className="flex items-center gap-0.5">
-                <div className="w-3 h-3 rounded-sm bg-destructive" />
-                <div className="w-3 h-3 rounded-sm bg-destructive/60" />
-                <div className="w-3 h-3 rounded-sm bg-destructive/30" />
-                <div className="w-3 h-3 rounded-sm bg-muted/25 mx-0.5" />
-                <div className="w-3 h-3 rounded-sm bg-primary/25" />
-                <div className="w-3 h-3 rounded-sm bg-primary/55" />
-                <div className="w-3 h-3 rounded-sm bg-primary/80" />
-                <div className="w-3 h-3 rounded-sm bg-primary" />
+                {/* Weeks + month labels */}
+                <div className="flex flex-col flex-1">
+                  {/* Month labels */}
+                  <div className="relative h-5 mb-1">
+                    {monthLabels.map(({ month, col }) => (
+                      <span key={month} className="absolute text-[10px] text-muted-foreground/60 font-mono font-semibold"
+                        style={{ left: `${col * 13}px`, top: 0 }}>
+                        {month}
+                      </span>
+                    ))}
+                  </div>
+                  {/* Cells */}
+                  <div className="flex gap-0.5">
+                    {weeks.map((week, wi) => (
+                      <div key={wi} className="flex flex-col gap-0.5">
+                        {week.map((dateStr, di) => {
+                          if (!dateStr) {
+                            return <div key={di} style={{ width: "11px", height: "11px" }} className="opacity-0" />;
+                          }
+                          const dayData = dayMap[dateStr];
+                          const isToday = dateStr === new Date().toISOString().slice(0, 10);
+                          const cellStyle = dayData ? getCellStyle(dayData.profit, maxAbs) : { background: "rgba(255,255,255,0.04)" };
+                          return (
+                            <div
+                              key={di}
+                              style={{
+                                width: "11px",
+                                height: "11px",
+                                borderRadius: "2px",
+                                cursor: dayData ? "default" : "default",
+                                outline: isToday ? "1px solid rgba(255,255,255,0.4)" : "none",
+                                outlineOffset: "1px",
+                                transition: "transform 0.1s ease",
+                                ...cellStyle,
+                              }}
+                              onMouseEnter={(e) => {
+                                if (dayData) setTooltip({ day: dayData, x: e.clientX, y: e.clientY });
+                                (e.target as HTMLElement).style.transform = dayData ? "scale(1.4)" : "scale(1)";
+                              }}
+                              onMouseLeave={(e) => {
+                                setTooltip(null);
+                                (e.target as HTMLElement).style.transform = "scale(1)";
+                              }}
+                              onMouseMove={(e) => {
+                                if (dayData) setTooltip((t) => t ? { ...t, x: e.clientX, y: e.clientY } : null);
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <span className="text-xs text-muted-foreground">More</span>
-              <span className="text-xs text-muted-foreground mx-1">·</span>
-              <span className="text-xs text-destructive">Loss</span>
-              <span className="text-xs text-muted-foreground">/</span>
-              <span className="text-xs text-primary">Profit</span>
+
+              {/* Legend */}
+              <div className="flex items-center gap-2 mt-4 justify-end flex-wrap">
+                <span className="text-[10px] text-muted-foreground/50">Less</span>
+                <div className="flex items-center gap-0.5">
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(255,60,60,0.85)" }} />
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(255,60,60,0.5)" }} />
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(255,60,60,0.2)" }} />
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(255,255,255,0.04)", margin: "0 2px" }} />
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(0,255,135,0.2)" }} />
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(0,255,135,0.5)" }} />
+                  <div style={{ width: "11px", height: "11px", borderRadius: "2px", background: "rgba(0,255,135,0.9)", boxShadow: "0 0 4px rgba(0,255,135,0.5)" }} />
+                </div>
+                <span className="text-[10px] text-muted-foreground/50">More</span>
+                <span className="text-[10px] text-muted-foreground/40 mx-1">·</span>
+                <span className="text-[10px] font-bold" style={{ color: "rgba(255,60,60,0.8)" }}>Loss</span>
+                <span className="text-[10px] text-muted-foreground/40">/</span>
+                <span className="text-[10px] font-bold" style={{ color: "hsl(152,100%,50%)" }}>Profit</span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+      </div>
 
-        {tooltip && <Tooltip day={tooltip.day} x={tooltip.x} y={tooltip.y} />}
-      </CardContent>
-    </Card>
+      {tooltip && <DayTooltip {...tooltip} />}
+    </motion.div>
   );
 }

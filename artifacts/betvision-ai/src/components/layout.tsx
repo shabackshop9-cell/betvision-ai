@@ -1,71 +1,248 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Activity, BarChart2, Hash, LayoutDashboard, Target } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard,
+  Target,
+  BookOpen,
+  BarChart3,
+  Zap,
+  Menu,
+  X,
+  TrendingUp,
+  Shield,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LiveTicker } from "./live-ticker";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
+const navItems = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard, desc: "Overview & stats" },
+  { href: "/predictions", label: "Predictions", icon: Target, desc: "AI signals" },
+  { href: "/bets", label: "Bet Tracker", icon: BookOpen, desc: "Your wagers" },
+  { href: "/analytics", label: "Analytics", icon: BarChart3, desc: "Performance" },
+];
+
+function SidebarNav({ location, onClose }: { location: string; onClose?: () => void }) {
+  return (
+    <nav className="flex-1 py-4 px-2 flex flex-col gap-0.5">
+      {navItems.map((item) => {
+        const isActive =
+          item.href === "/"
+            ? location === "/"
+            : location.startsWith(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onClose}
+            className={cn(
+              "group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 relative overflow-hidden",
+              isActive
+                ? "text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {isActive && (
+              <motion.div
+                layoutId="activeNav"
+                className="absolute inset-0 rounded-xl"
+                style={{
+                  background: "linear-gradient(135deg, rgba(0,255,135,0.18) 0%, rgba(0,255,135,0.06) 100%)",
+                  boxShadow: "inset 0 0 0 1px rgba(0,255,135,0.2), 0 0 20px rgba(0,255,135,0.08)",
+                }}
+                transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+              />
+            )}
+            <div
+              className={cn(
+                "relative z-10 h-8 w-8 rounded-lg flex items-center justify-center transition-all duration-200 shrink-0",
+                isActive
+                  ? "bg-primary/20 text-primary"
+                  : "bg-white/3 text-muted-foreground group-hover:bg-white/6 group-hover:text-foreground"
+              )}
+            >
+              <item.icon className="h-4 w-4" />
+            </div>
+            <div className="relative z-10 min-w-0">
+              <div
+                className={cn(
+                  "text-sm font-semibold leading-none mb-0.5",
+                  isActive ? "text-primary" : "text-foreground/90"
+                )}
+              >
+                {item.label}
+              </div>
+              <div className="text-[11px] text-muted-foreground/60 leading-none">{item.desc}</div>
+            </div>
+            {isActive && (
+              <div className="relative z-10 ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(0,255,135,0.8)]" />
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
-
-  const navItems = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/predictions", label: "Predictions", icon: Target },
-    { href: "/bets", label: "Bet Tracker", icon: Hash },
-    { href: "/analytics", label: "Analytics", icon: BarChart2 },
-  ];
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen bg-background text-foreground dark selection:bg-primary/30">
-      <aside className="w-64 border-r border-border bg-card flex flex-col hidden md:flex h-screen sticky top-0">
-        <div className="h-16 flex items-center px-6 border-b border-border">
-          <div className="flex items-center gap-2 text-primary font-bold text-lg tracking-tight">
-            <Activity className="h-5 w-5" />
-            <span>BETVISION AI</span>
-          </div>
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-60 flex-col h-screen sticky top-0 shrink-0"
+        style={{ background: "hsl(222,47%,3%)", borderRight: "1px solid rgba(255,255,255,0.05)" }}
+      >
+        {/* Logo */}
+        <div className="h-16 flex items-center px-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div
+              className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105"
+              style={{
+                background: "linear-gradient(135deg, rgba(0,255,135,0.25) 0%, rgba(0,255,135,0.1) 100%)",
+                boxShadow: "0 0 16px rgba(0,255,135,0.25), inset 0 0 0 1px rgba(0,255,135,0.3)",
+              }}
+            >
+              <Zap className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <div className="text-sm font-bold tracking-tight text-foreground leading-none">
+                BETVISION
+              </div>
+              <div className="text-[10px] font-semibold tracking-[0.2em] text-primary leading-none mt-0.5">
+                AI
+              </div>
+            </div>
+          </Link>
         </div>
-        <nav className="flex-1 py-6 px-3 flex flex-col gap-1">
-          {navItems.map((item) => {
-            const isActive = location === item.href;
-            return (
-              <Link 
-                key={item.href} 
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-md transition-all text-sm font-medium",
-                  isActive 
-                    ? "bg-primary/10 text-primary" 
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="p-4 border-t border-border mt-auto">
-          <div className="bg-accent rounded-lg p-4 flex flex-col gap-2">
-            <div className="flex justify-between items-center text-xs text-muted-foreground">
-              <span>System Status</span>
-              <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+
+        <SidebarNav location={location} />
+
+        {/* Bottom section */}
+        <div className="p-3 space-y-2" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+          {/* VIP Status */}
+          <div
+            className="rounded-xl px-3 py-2.5"
+            style={{
+              background: "linear-gradient(135deg, rgba(245,193,64,0.08) 0%, rgba(245,193,64,0.03) 100%)",
+              border: "1px solid rgba(245,193,64,0.15)",
+            }}
+          >
+            <div className="flex items-center gap-2 mb-1">
+              <Shield className="h-3.5 w-3.5 text-gold" style={{ color: "hsl(43,96%,56%)" }} />
+              <span className="text-xs font-bold tracking-wide" style={{ color: "hsl(43,96%,56%)" }}>
+                VIP ANALYST
+              </span>
             </div>
-            <div className="text-sm font-mono tracking-tight">
-              LIVE DATA SYNC
+            <div className="text-[11px] text-muted-foreground/70 leading-snug">
+              Full market access · All sports
             </div>
+          </div>
+
+          {/* System Status */}
+          <div
+            className="rounded-xl px-3 py-2 flex items-center justify-between"
+            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}
+          >
+            <div>
+              <div className="text-[10px] text-muted-foreground/60 uppercase tracking-widest mb-0.5">
+                AI Engine
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary live-pulse inline-block" />
+                <span className="text-xs font-semibold text-foreground/80">LIVE</span>
+              </div>
+            </div>
+            <TrendingUp className="h-4 w-4 text-primary/60" />
           </div>
         </div>
       </aside>
-      
-      <main className="flex-1 flex flex-col min-h-screen overflow-x-hidden relative">
-        <header className="h-16 border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-30 flex items-center px-6 md:px-8">
-          <div className="text-sm text-muted-foreground font-mono">
-            {new Date().toUTCString()}
+
+      {/* Mobile overlay */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ type: "spring", bounce: 0.1, duration: 0.4 }}
+              className="fixed left-0 top-0 h-full w-72 z-50 flex flex-col md:hidden"
+              style={{ background: "hsl(222,47%,3%)", borderRight: "1px solid rgba(255,255,255,0.07)" }}
+            >
+              <div className="h-16 flex items-center justify-between px-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="h-8 w-8 rounded-lg flex items-center justify-center"
+                    style={{
+                      background: "linear-gradient(135deg, rgba(0,255,135,0.25), rgba(0,255,135,0.1))",
+                      boxShadow: "0 0 16px rgba(0,255,135,0.25)",
+                    }}
+                  >
+                    <Zap className="h-4 w-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-bold tracking-tight">BETVISION AI</span>
+                </div>
+                <button
+                  onClick={() => setMobileOpen(false)}
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <SidebarNav location={location} onClose={() => setMobileOpen(false)} />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Main content */}
+      <main className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+        {/* Header */}
+        <header
+          className="h-16 sticky top-0 z-30 flex items-center px-4 md:px-6 gap-4"
+          style={{
+            background: "rgba(7,9,14,0.85)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            borderBottom: "1px solid rgba(255,255,255,0.05)",
+          }}
+        >
+          <button
+            className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="flex items-center gap-3 ml-auto">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs"
+              style={{ background: "rgba(0,255,135,0.06)", border: "1px solid rgba(0,255,135,0.15)" }}>
+              <span className="h-1.5 w-1.5 rounded-full bg-primary live-pulse inline-block" />
+              <span className="text-primary font-semibold tracking-wide">LIVE DATA</span>
+            </div>
+            <div className="text-xs text-muted-foreground font-mono hidden md:block">
+              {new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+            </div>
           </div>
         </header>
-        <div className="p-6 md:p-8 flex-1 w-full max-w-7xl mx-auto">
+
+        {/* Live Ticker */}
+        <LiveTicker />
+
+        {/* Page content */}
+        <div className="flex-1 p-4 md:p-6 lg:p-8 w-full max-w-7xl mx-auto">
           {children}
         </div>
       </main>

@@ -7,52 +7,77 @@ import {
   getGetSportBreakdownQueryKey,
 } from "@workspace/api-client-react";
 import { PnlCalendar } from "@/components/pnl-calendar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { motion } from "framer-motion";
 import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  Cell,
-  Legend,
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, BarChart, Bar, Cell,
 } from "recharts";
 
-function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
+const NEON = "hsl(152,100%,50%)";
+const NEON_RGB = "0,255,135";
+const PURPLE = "hsl(258,88%,66%)";
+const GOLD = "hsl(43,96%,56%)";
+const RED = "hsl(0,84%,60%)";
+const MUTED = "hsl(215,20%,40%)";
+
+function GlassCard({ children, className = "", style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <Card className="bg-card/50 border-border">
-      <CardContent className="p-5">
-        <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{label}</div>
-        <div className={`text-2xl font-mono font-bold ${color ?? "text-foreground"}`}>{value}</div>
-        {sub && <div className="text-xs text-muted-foreground mt-1">{sub}</div>}
-      </CardContent>
-    </Card>
+    <div
+      className={`rounded-2xl overflow-hidden ${className}`}
+      style={{
+        background: "rgba(255,255,255,0.025)",
+        border: "1px solid rgba(255,255,255,0.07)",
+        ...style,
+      }}
+    >
+      {children}
+    </div>
   );
 }
 
-const CHART_COLORS = {
-  primary: "hsl(142, 70%, 50%)",
-  secondary: "hsl(270, 70%, 50%)",
-  destructive: "hsl(0, 84%, 60%)",
-  muted: "hsl(240, 5%, 65%)",
-};
+function CardHeader({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-6 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      {children}
+    </div>
+  );
+}
+
+function StatCard({ label, value, sub, color, delay = 0 }: { label: string; value: string; sub?: string; color?: string; delay?: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, type: "spring", bounce: 0.3 }}
+      whileHover={{ y: -2 }}
+      className="rounded-2xl p-5"
+      style={{
+        background: "rgba(255,255,255,0.025)",
+        border: "1px solid rgba(255,255,255,0.07)",
+        boxShadow: color ? `0 0 30px ${color}18` : "none",
+        transition: "box-shadow 0.3s ease",
+      }}
+    >
+      <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-2">{label}</div>
+      <div className="text-2xl font-mono font-bold" style={{ color: color ?? "hsl(210,40%,90%)" }}>{value}</div>
+      {sub && <div className="text-xs text-muted-foreground/70 mt-1.5">{sub}</div>}
+    </motion.div>
+  );
+}
 
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload || !payload.length) return null;
   return (
-    <div className="bg-card border border-border rounded-lg p-3 text-sm shadow-xl">
-      <p className="text-muted-foreground mb-2 font-mono">{label}</p>
+    <div className="rounded-xl p-3 text-sm shadow-2xl"
+      style={{ background: "hsl(222,40%,8%)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(16px)" }}>
+      <p className="text-muted-foreground mb-2 font-mono text-xs">{label}</p>
       {payload.map((entry: any) => (
         <div key={entry.name} className="flex items-center gap-2">
-          <span style={{ color: entry.color }} className="font-mono font-semibold">
-            {entry.name === "profit" ? (entry.value >= 0 ? "+" : "") + entry.value.toFixed(2) : entry.value}
+          <div className="h-2 w-2 rounded-full" style={{ background: entry.color }} />
+          <span className="font-mono font-bold" style={{ color: entry.color }}>
+            {entry.name === "profit" ? (entry.value >= 0 ? "+" : "") + "$" + entry.value.toFixed(2) : entry.value}
           </span>
-          <span className="text-muted-foreground capitalize">{entry.name}</span>
+          <span className="text-muted-foreground/70 capitalize text-xs">{entry.name}</span>
         </div>
       ))}
     </div>
@@ -70,130 +95,188 @@ export default function Analytics() {
     query: { queryKey: getGetSportBreakdownQueryKey() },
   });
 
-  const chartData = performance?.map((p) => ({
-    ...p,
-    month: p.month.slice(0, 7),
-  })) ?? [];
+  const chartData = performance?.map((p) => ({ ...p, month: p.month.slice(0, 7) })) ?? [];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
-        <p className="text-muted-foreground mt-1">Deep performance metrics across all your tracked bets.</p>
-      </div>
+    <div className="space-y-8">
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="flex items-center gap-2 mb-1">
+          <div className="h-1 w-5 rounded-full bg-primary" style={{ boxShadow: "0 0 8px rgba(0,255,135,0.8)" }} />
+          <span className="text-xs font-semibold tracking-widest uppercase text-primary">Analytics</span>
+        </div>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Performance Hub</h1>
+        <p className="text-muted-foreground mt-1 text-sm">Deep analytics across all your tracked bets and predictions.</p>
+      </motion.div>
 
+      {/* Stats Grid */}
       {loadingSummary ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
+          {[...Array(8)].map((_, i) => <div key={i} className="h-24 rounded-2xl skeleton-shimmer" />)}
         </div>
       ) : summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard label="Total Profit" value={`$${summary.totalProfit.toFixed(2)}`} sub={`Wagered: $${summary.totalWagered.toFixed(0)}`} color={summary.totalProfit >= 0 ? "text-primary" : "text-destructive"} />
-          <StatCard label="ROI" value={`${summary.roi.toFixed(1)}%`} color={summary.roi >= 0 ? "text-primary" : "text-destructive"} />
-          <StatCard label="Win Rate" value={`${summary.winRate.toFixed(1)}%`} sub={`${summary.wonBets}W / ${summary.lostBets}L`} />
-          <StatCard label="AI Accuracy" value={`${summary.aiAccuracy.toFixed(1)}%`} color="text-secondary" />
-          <StatCard label="Total Bets" value={summary.totalBets} sub={`${summary.pendingBets} pending`} />
-          <StatCard label="Current Streak" value={`${summary.currentStreak > 0 ? "+" : ""}${summary.currentStreak}`} color={summary.currentStreak > 0 ? "text-primary" : summary.currentStreak < 0 ? "text-destructive" : "text-foreground"} />
-          <StatCard label="Best Streak" value={`+${summary.bestStreak}`} color="text-primary" />
-          <StatCard label="Avg Bet Size" value={`$${summary.totalBets > 0 ? (summary.totalWagered / summary.totalBets).toFixed(2) : "0"}`} />
+          <StatCard label="Total Profit" value={`$${summary.totalProfit.toFixed(2)}`}
+            sub={`Wagered: $${summary.totalWagered.toFixed(0)}`}
+            color={summary.totalProfit >= 0 ? NEON : RED} delay={0} />
+          <StatCard label="ROI" value={`${summary.roi.toFixed(1)}%`}
+            color={summary.roi >= 0 ? NEON : RED} delay={0.05} />
+          <StatCard label="Win Rate" value={`${summary.winRate.toFixed(1)}%`}
+            sub={`${summary.wonBets}W / ${summary.lostBets}L`}
+            color={GOLD} delay={0.1} />
+          <StatCard label="AI Accuracy" value={`${summary.aiAccuracy.toFixed(1)}%`}
+            color={PURPLE} delay={0.15} />
+          <StatCard label="Total Bets" value={`${summary.totalBets}`}
+            sub={`${summary.pendingBets} pending`} delay={0.2} />
+          <StatCard label="Current Streak" value={`${summary.currentStreak > 0 ? "+" : ""}${summary.currentStreak}`}
+            color={summary.currentStreak > 0 ? NEON : summary.currentStreak < 0 ? RED : undefined} delay={0.25} />
+          <StatCard label="Best Streak" value={`+${summary.bestStreak}`} color={NEON} delay={0.3} />
+          <StatCard label="Avg Bet Size"
+            value={`$${summary.totalBets > 0 ? (summary.totalWagered / summary.totalBets).toFixed(2) : "0"}`}
+            delay={0.35} />
         </div>
       )}
 
-      <Card className="bg-card border-border">
-        <CardHeader className="border-b border-border/50 pb-4">
-          <CardTitle className="text-base">Monthly Profit</CardTitle>
-        </CardHeader>
-        <CardContent className="p-6">
-          {loadingPerf ? (
-            <Skeleton className="h-48 w-full rounded" />
-          ) : chartData.length === 0 ? (
-            <div className="flex items-center justify-center h-48 text-muted-foreground text-sm">No data yet</div>
-          ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <AreaChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.2} />
-                    <stop offset="95%" stopColor={CHART_COLORS.primary} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(240, 10%, 14%)" />
-                <XAxis dataKey="month" tick={{ fill: CHART_COLORS.muted, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: CHART_COLORS.muted, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
-                <Tooltip content={<CustomTooltip />} />
-                <Area type="monotone" dataKey="profit" stroke={CHART_COLORS.primary} strokeWidth={2} fill="url(#profitGrad)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-        </CardContent>
-      </Card>
-
-      <PnlCalendar />
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="bg-card border-border">
-          <CardHeader className="border-b border-border/50 pb-4">
-            <CardTitle className="text-base">Bets per Month</CardTitle>
+      {/* Monthly Profit Chart */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        <GlassCard>
+          <CardHeader>
+            <h3 className="font-bold text-sm">Monthly Profit</h3>
           </CardHeader>
-          <CardContent className="p-6">
+          <div className="p-6">
             {loadingPerf ? (
-              <Skeleton className="h-40 w-full rounded" />
+              <div className="h-52 rounded-xl skeleton-shimmer" />
             ) : chartData.length === 0 ? (
-              <div className="flex items-center justify-center h-40 text-muted-foreground text-sm">No data yet</div>
+              <div className="flex items-center justify-center h-52 text-muted-foreground text-sm">No data yet</div>
             ) : (
-              <ResponsiveContainer width="100%" height={180}>
-                <BarChart data={chartData} margin={{ top: 0, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(240, 10%, 14%)" />
-                  <XAxis dataKey="month" tick={{ fill: CHART_COLORS.muted, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: CHART_COLORS.muted, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="wins" fill={CHART_COLORS.primary} radius={[2, 2, 0, 0]} />
-                  <Bar dataKey="losses" fill={CHART_COLORS.destructive} radius={[2, 2, 0, 0]} />
-                </BarChart>
+              <ResponsiveContainer width="100%" height={220}>
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={NEON} stopOpacity={0.25} />
+                      <stop offset="100%" stopColor={NEON} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fill: MUTED, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: MUTED, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
+                  <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.08)", strokeWidth: 1 }} />
+                  <Area type="monotone" dataKey="profit" stroke={NEON} strokeWidth={2.5}
+                    fill="url(#profitGrad)"
+                    dot={false}
+                    activeDot={{ r: 5, fill: NEON, strokeWidth: 0, filter: `drop-shadow(0 0 6px ${NEON})` }} />
+                </AreaChart>
               </ResponsiveContainer>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </GlassCard>
+      </motion.div>
 
-        <Card className="bg-card border-border">
-          <CardHeader className="border-b border-border/50 pb-4">
-            <CardTitle className="text-base">Sport Breakdown</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4">
-            {loadingSport ? (
-              <Skeleton className="h-40 w-full rounded" />
-            ) : !sportBreakdown || sportBreakdown.length === 0 ? (
-              <div className="flex items-center justify-center h-40 text-muted-foreground text-sm">No data yet</div>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-xs text-muted-foreground uppercase tracking-wider border-b border-border/50">
-                    <th className="text-left py-2 pb-3 font-medium">Sport</th>
-                    <th className="text-right py-2 pb-3 font-medium">Bets</th>
-                    <th className="text-right py-2 pb-3 font-medium">Win%</th>
-                    <th className="text-right py-2 pb-3 font-medium">Profit</th>
-                    <th className="text-right py-2 pb-3 font-medium">AI%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sportBreakdown.map((s, i) => (
-                    <tr key={s.sport} className={`border-b border-border/30 last:border-0 ${i % 2 === 0 ? "" : "bg-muted/20"}`}>
-                      <td className="py-3 font-medium">{s.sport}</td>
-                      <td className="text-right font-mono py-3 text-muted-foreground">{s.bets}</td>
-                      <td className="text-right font-mono py-3">
-                        <span className={s.winRate >= 50 ? "text-primary" : "text-destructive"}>{s.winRate.toFixed(1)}%</span>
-                      </td>
-                      <td className={`text-right font-mono py-3 ${s.profit >= 0 ? "text-primary" : "text-destructive"}`}>
-                        {s.profit >= 0 ? "+" : ""}{s.profit.toFixed(2)}
-                      </td>
-                      <td className="text-right font-mono py-3 text-secondary">{s.aiAccuracy.toFixed(1)}%</td>
+      {/* P&L Calendar */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+        <PnlCalendar />
+      </motion.div>
+
+      {/* Bets per Month + Sport Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+          <GlassCard className="h-full">
+            <CardHeader>
+              <h3 className="font-bold text-sm">Wins & Losses by Month</h3>
+            </CardHeader>
+            <div className="p-6">
+              {loadingPerf ? (
+                <div className="h-44 rounded-xl skeleton-shimmer" />
+              ) : chartData.length === 0 ? (
+                <div className="flex items-center justify-center h-44 text-muted-foreground text-sm">No data yet</div>
+              ) : (
+                <ResponsiveContainer width="100%" height={190}>
+                  <BarChart data={chartData} margin={{ top: 0, right: 10, left: 0, bottom: 0 }} barGap={2}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fill: MUTED, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: MUTED, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} />
+                    <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+                    <Bar dataKey="wins" radius={[4, 4, 0, 0]}>
+                      {chartData.map((_, i) => <Cell key={i} fill={NEON} fillOpacity={0.8} />)}
+                    </Bar>
+                    <Bar dataKey="losses" radius={[4, 4, 0, 0]}>
+                      {chartData.map((_, i) => <Cell key={i} fill={RED} fillOpacity={0.8} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+              <div className="flex items-center gap-4 mt-2 justify-end">
+                <div className="flex items-center gap-1.5">
+                  <div className="h-2.5 w-2.5 rounded-sm" style={{ background: NEON }} />
+                  <span className="text-xs text-muted-foreground">Wins</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="h-2.5 w-2.5 rounded-sm" style={{ background: RED }} />
+                  <span className="text-xs text-muted-foreground">Losses</span>
+                </div>
+              </div>
+            </div>
+          </GlassCard>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
+          <GlassCard className="h-full">
+            <CardHeader>
+              <h3 className="font-bold text-sm">Sport Breakdown</h3>
+            </CardHeader>
+            <div className="p-4">
+              {loadingSport ? (
+                <div className="h-44 rounded-xl skeleton-shimmer" />
+              ) : !sportBreakdown || sportBreakdown.length === 0 ? (
+                <div className="flex items-center justify-center h-44 text-muted-foreground text-sm">No data yet</div>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-[10px] text-muted-foreground/60 uppercase tracking-widest"
+                      style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                      {["Sport", "Bets", "Win%", "Profit", "AI%"].map((h, i) => (
+                        <th key={h} className={`py-3 font-semibold ${i === 0 ? "text-left" : "text-right"}`}>{h}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </CardContent>
-        </Card>
+                  </thead>
+                  <tbody>
+                    {sportBreakdown.map((s, i) => (
+                      <motion.tr
+                        key={s.sport}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.4 + i * 0.07 }}
+                        className="transition-colors"
+                        style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
+                      >
+                        <td className="py-3.5 font-semibold text-sm">
+                          <span className="flex items-center gap-2">
+                            <span>{s.sport === "Football" ? "⚽" : s.sport === "Basketball" ? "🏀" : "🎾"}</span>
+                            {s.sport}
+                          </span>
+                        </td>
+                        <td className="text-right font-mono py-3.5 text-muted-foreground">{s.bets}</td>
+                        <td className="text-right font-mono py-3.5">
+                          <span className="font-bold" style={{ color: s.winRate >= 50 ? NEON : RED }}>
+                            {s.winRate.toFixed(1)}%
+                          </span>
+                        </td>
+                        <td className="text-right font-mono py-3.5">
+                          <span className="font-bold" style={{ color: s.profit >= 0 ? NEON : RED }}>
+                            {s.profit >= 0 ? "+" : ""}${s.profit.toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="text-right font-mono py-3.5">
+                          <span style={{ color: PURPLE }}>{s.aiAccuracy.toFixed(1)}%</span>
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </GlassCard>
+        </motion.div>
       </div>
     </div>
   );
