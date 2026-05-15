@@ -104,6 +104,31 @@ paths:
                 items:
                   $ref: "#/components/schemas/Prediction"
 
+  /predictions/value-bets:
+    get:
+      operationId: getValueBets
+      tags: [predictions]
+      summary: Get predictions ranked by market value edge
+      parameters:
+        - name: sport
+          in: query
+          schema:
+            type: string
+        - name: rating
+          in: query
+          schema:
+            type: string
+            enum: [strong, moderate, weak, negative]
+      responses:
+        "200":
+          description: Predictions sorted by value edge descending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PredictionWithValue"
+
   /predictions/trending:
     get:
       operationId: getTrendingPredictions
@@ -470,6 +495,38 @@ components:
           type: number
         aiAccuracy:
           type: number
+
+    PredictionWithValue:
+      type: object
+      required: [id, matchId, outcome, confidence, odds, reasoning, match, valueEdge, valueRating, bestOdds, bestBook]
+      properties:
+        id:
+          type: integer
+        matchId:
+          type: integer
+        outcome:
+          type: string
+        confidence:
+          type: number
+        odds:
+          type: number
+        reasoning:
+          type: string
+        result:
+          type: ["string", "null"]
+        keyFactors:
+          type: ["string", "null"]
+        match:
+          $ref: "#/components/schemas/Match"
+        valueEdge:
+          type: number
+        valueRating:
+          type: string
+          enum: [strong, moderate, weak, negative]
+        bestOdds:
+          type: number
+        bestBook:
+          type: string
 
     BookmakerLine:
       type: object

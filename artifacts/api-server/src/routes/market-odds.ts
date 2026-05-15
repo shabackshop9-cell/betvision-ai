@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, predictionsTable, matchesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
-import { GetMarketOddsParams } from "@workspace/api-zod";
+import { eq, desc } from "drizzle-orm";
+import { GetMarketOddsParams, GetValueBetsQueryParams } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -35,6 +35,61 @@ function valueRating(edge: number): "strong" | "moderate" | "weak" | "negative" 
   if (edge >= 0) return "weak";
   return "negative";
 }
+
+// Shared computation — reused by both single and bulk endpoints
+function computeMarketSummary(predId: number, confidence: number) {
+  const seed = predId;
+  const bestBookmaker = BOOKMAKERS.map((book, i) => {
+    const variance = book.isSharp ? 0.015 : 0.045;
+    const probShift = (seededRandom(seed, i) - 0.5) * 2 * variance;
+    const bookProb = Math.min(Math.max(confidence + probShift - 0.02, 0.05), 0.97);
+    const bookMargin = book.isSharp ? 0.02 : 0.05 + seededRandom(seed, i + 20) * 0.03;
+    return { name: book.name, odds: toDecimalOdds(bookProb / (1 + bookMargin)) };
+  }).sort((a, b) => b.odds - a.odds)[0];
+
+  const bestOdds = Math.round(bestBookmaker.odds * 100) / 100;
+  const edge = Math.round((confidence - toImpliedProb(bestOdds)) * 10000) / 10000;
+  return { bestOdds, bestBook: bestBookmaker.name, valueEdge: edge, valueRating: valueRating(edge) };
+}
+
+router.get("/predictions/value-bets", async (req, res): Promise<void> => {
+  const query = GetValueBetsQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+
+  const rows = await db
+    .select()
+    .from(predictionsTable)
+    .innerJoin(matchesTable, eq(predictionsTable.matchId, matchesTable.id))
+    .orderBy(desc(predictionsTable.confidence));
+
+  let results = rows.map((r) => {
+    const summary = computeMarketSummary(r.predictions.id, r.predictions.confidence);
+    return {
+      ...r.predictions,
+      createdAt: r.predictions.createdAt.toISOString(),
+      match: { ...r.matches, startTime: r.matches.startTime.toISOString() },
+      ...summary,
+    };
+  });
+
+  // Filter by sport
+  if (query.data.sport) {
+    results = results.filter((r) => r.match.sport.toLowerCase() === query.data.sport!.toLowerCase());
+  }
+
+  // Filter by value rating
+  if (query.data.rating) {
+    results = results.filter((r) => r.valueRating === query.data.rating);
+  }
+
+  // Sort by value edge descending
+  results.sort((a, b) => b.valueEdge - a.valueEdge);
+
+  res.json(results);
+});
 
 router.get("/predictions/:id/market-odds", async (req, res): Promise<void> => {
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;

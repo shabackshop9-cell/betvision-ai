@@ -135,6 +135,34 @@ export interface SportBreakdown {
   aiAccuracy: number;
 }
 
+export type PredictionWithValueValueRating = typeof PredictionWithValueValueRating[keyof typeof PredictionWithValueValueRating];
+
+
+export const PredictionWithValueValueRating = {
+  strong: 'strong',
+  moderate: 'moderate',
+  weak: 'weak',
+  negative: 'negative',
+} as const;
+
+export interface PredictionWithValue {
+  id: number;
+  matchId: number;
+  outcome: string;
+  confidence: number;
+  odds: number;
+  reasoning: string;
+  /** @nullable */
+  result?: string | null;
+  /** @nullable */
+  keyFactors?: string | null;
+  match: Match;
+  valueEdge: number;
+  valueRating: PredictionWithValueValueRating;
+  bestOdds: number;
+  bestBook: string;
+}
+
 export type BookmakerLineMovement = typeof BookmakerLineMovement[keyof typeof BookmakerLineMovement];
 
 
@@ -193,4 +221,19 @@ export type ListPredictionsParams = {
 sport?: string;
 confidence_min?: number;
 };
+
+export type GetValueBetsParams = {
+sport?: string;
+rating?: GetValueBetsRating;
+};
+
+export type GetValueBetsRating = typeof GetValueBetsRating[keyof typeof GetValueBetsRating];
+
+
+export const GetValueBetsRating = {
+  strong: 'strong',
+  moderate: 'moderate',
+  weak: 'weak',
+  negative: 'negative',
+} as const;
 

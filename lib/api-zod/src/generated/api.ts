@@ -95,6 +95,43 @@ export const ListPredictionsResponse = zod.array(ListPredictionsResponseItem)
 
 
 /**
+ * @summary Get predictions ranked by market value edge
+ */
+export const GetValueBetsQueryParams = zod.object({
+  "sport": zod.coerce.string().optional(),
+  "rating": zod.enum(['strong', 'moderate', 'weak', 'negative']).optional()
+})
+
+export const GetValueBetsResponseItem = zod.object({
+  "id": zod.number(),
+  "matchId": zod.number(),
+  "outcome": zod.string(),
+  "confidence": zod.number(),
+  "odds": zod.number(),
+  "reasoning": zod.string(),
+  "result": zod.string().nullish(),
+  "keyFactors": zod.string().nullish(),
+  "match": zod.object({
+  "id": zod.number(),
+  "homeTeam": zod.string(),
+  "awayTeam": zod.string(),
+  "sport": zod.string(),
+  "league": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['upcoming', 'live', 'finished']),
+  "homeScore": zod.number().nullish(),
+  "awayScore": zod.number().nullish(),
+  "venue": zod.string().nullish()
+}),
+  "valueEdge": zod.number(),
+  "valueRating": zod.enum(['strong', 'moderate', 'weak', 'negative']),
+  "bestOdds": zod.number(),
+  "bestBook": zod.string()
+})
+export const GetValueBetsResponse = zod.array(GetValueBetsResponseItem)
+
+
+/**
  * @summary Get trending high-confidence predictions
  */
 export const GetTrendingPredictionsResponseItem = zod.object({

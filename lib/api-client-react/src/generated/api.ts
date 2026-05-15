@@ -24,6 +24,7 @@ import type {
   BetInput,
   BetUpdate,
   DashboardSummary,
+  GetValueBetsParams,
   HealthStatus,
   ListMatchesParams,
   ListPredictionsParams,
@@ -31,6 +32,7 @@ import type {
   Match,
   MonthlyPerformance,
   Prediction,
+  PredictionWithValue,
   SportBreakdown
 } from './api.schemas';
 
@@ -357,6 +359,90 @@ export function useListPredictions<TData = Awaited<ReturnType<typeof listPredict
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListPredictionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetValueBetsUrl = (params?: GetValueBetsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/predictions/value-bets?${stringifiedParams}` : `/api/predictions/value-bets`
+}
+
+/**
+ * @summary Get predictions ranked by market value edge
+ */
+export const getValueBets = async (params?: GetValueBetsParams, options?: RequestInit): Promise<PredictionWithValue[]> => {
+
+  return customFetch<PredictionWithValue[]>(getGetValueBetsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetValueBetsQueryKey = (params?: GetValueBetsParams,) => {
+    return [
+    `/api/predictions/value-bets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetValueBetsQueryOptions = <TData = Awaited<ReturnType<typeof getValueBets>>, TError = ErrorType<unknown>>(params?: GetValueBetsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getValueBets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetValueBetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getValueBets>>> = ({ signal }) => getValueBets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getValueBets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetValueBetsQueryResult = NonNullable<Awaited<ReturnType<typeof getValueBets>>>
+export type GetValueBetsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get predictions ranked by market value edge
+ */
+
+export function useGetValueBets<TData = Awaited<ReturnType<typeof getValueBets>>, TError = ErrorType<unknown>>(
+ params?: GetValueBetsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getValueBets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetValueBetsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
