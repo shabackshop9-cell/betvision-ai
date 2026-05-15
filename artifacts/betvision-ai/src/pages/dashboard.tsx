@@ -4,13 +4,15 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-const container = {
+import type { Variants } from "framer-motion";
+
+const container: Variants = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.07 } },
 };
-const item = {
+const item: Variants = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0.3 } },
+  show: { opacity: 1, y: 0, transition: { type: "spring" as const, bounce: 0.3 } },
 };
 
 function AnimatedNumber({ value, prefix = "", suffix = "", decimals = 1 }: { value: number; prefix?: string; suffix?: string; decimals?: number }) {

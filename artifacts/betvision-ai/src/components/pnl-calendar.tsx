@@ -79,10 +79,10 @@ export function PnlCalendar() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
-  const { data: pnlData, isLoading } = useGetDailyPnl(
-    { year },
-    { query: { queryKey: getGetDailyPnlQueryKey({ year }) } }
-  );
+  const { data: rawPnlData, isLoading } = useGetDailyPnl({
+    query: { queryKey: getGetDailyPnlQueryKey() },
+  });
+  const pnlData = rawPnlData?.filter((d) => d.date.startsWith(String(year)));
 
   const { weeks, monthLabels, dayMap, maxAbs, yearSummary } = useMemo(() => {
     const items: DayData[] = pnlData ?? [];

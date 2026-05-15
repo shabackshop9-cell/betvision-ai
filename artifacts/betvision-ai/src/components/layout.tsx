@@ -11,9 +11,16 @@ import {
   X,
   TrendingUp,
   Shield,
+  Bell,
+  Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LiveTicker } from "./live-ticker";
+import { NotificationDrawer } from "./notification-drawer";
+import { FloatingActivity } from "./floating-activity";
+import { AiAssistant } from "./ai-assistant";
+import { UserMenu } from "./user-menu";
+import { useNotifications } from "@/contexts/notifications";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,7 +31,70 @@ const navItems = [
   { href: "/predictions", label: "Predictions", icon: Target, desc: "AI signals" },
   { href: "/bets", label: "Bet Tracker", icon: BookOpen, desc: "Your wagers" },
   { href: "/analytics", label: "Analytics", icon: BarChart3, desc: "Performance" },
+  { href: "/settings", label: "Settings", icon: Settings, desc: "Preferences" },
 ];
+
+function NotificationBell() {
+  const { unreadCount, setDrawerOpen, drawerOpen, notifications } = useNotifications();
+  const hasUrgent = notifications.some((n) => n.urgent && !n.read);
+
+  return (
+    <button
+      onClick={() => setDrawerOpen(!drawerOpen)}
+      className="relative h-8 w-8 rounded-xl flex items-center justify-center transition-all duration-200"
+      style={{
+        background: drawerOpen
+          ? "rgba(0,255,135,0.1)"
+          : hasUrgent
+          ? "rgba(255,60,60,0.08)"
+          : "rgba(255,255,255,0.04)",
+        border: drawerOpen
+          ? "1px solid rgba(0,255,135,0.25)"
+          : hasUrgent
+          ? "1px solid rgba(255,60,60,0.2)"
+          : "1px solid rgba(255,255,255,0.07)",
+        boxShadow: drawerOpen ? "0 0 16px rgba(0,255,135,0.15)" : "none",
+      }}
+    >
+      <Bell
+        className="h-4 w-4"
+        style={{ color: drawerOpen ? "hsl(152,100%,50%)" : hasUrgent ? "hsl(0,84%,60%)" : "hsl(215,20%,60%)" }}
+      />
+      <AnimatePresence>
+        {unreadCount > 0 && (
+          <motion.div
+            key="badge"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: "spring", bounce: 0.5 }}
+            className="absolute -top-1 -right-1 min-w-[16px] h-4 rounded-full flex items-center justify-center px-1"
+            style={{
+              background: hasUrgent ? "hsl(0,84%,55%)" : "hsl(152,100%,40%)",
+              boxShadow: hasUrgent
+                ? "0 0 8px rgba(255,60,60,0.6)"
+                : "0 0 8px rgba(0,255,135,0.6)",
+              fontSize: "9px",
+              fontWeight: 800,
+              color: "white",
+              fontFamily: "monospace",
+            }}
+          >
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {hasUrgent && (
+        <motion.div
+          animate={{ scale: [1, 1.6, 1], opacity: [0.4, 0, 0.4] }}
+          transition={{ repeat: Infinity, duration: 2 }}
+          className="absolute inset-0 rounded-xl"
+          style={{ border: "1px solid rgba(255,60,60,0.5)" }}
+        />
+      )}
+    </button>
+  );
+}
 
 function SidebarNav({ location, onClose }: { location: string; onClose?: () => void }) {
   return (
@@ -134,7 +204,7 @@ export function Layout({ children }: LayoutProps) {
             }}
           >
             <div className="flex items-center gap-2 mb-1">
-              <Shield className="h-3.5 w-3.5 text-gold" style={{ color: "hsl(43,96%,56%)" }} />
+              <Shield className="h-3.5 w-3.5" style={{ color: "hsl(43,96%,56%)" }} />
               <span className="text-xs font-bold tracking-wide" style={{ color: "hsl(43,96%,56%)" }}>
                 VIP ANALYST
               </span>
@@ -226,15 +296,25 @@ export function Layout({ children }: LayoutProps) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="flex items-center gap-3 ml-auto">
+
+          <div className="flex items-center gap-2 ml-auto">
+            {/* Live data badge */}
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs"
               style={{ background: "rgba(0,255,135,0.06)", border: "1px solid rgba(0,255,135,0.15)" }}>
               <span className="h-1.5 w-1.5 rounded-full bg-primary live-pulse inline-block" />
               <span className="text-primary font-semibold tracking-wide">LIVE DATA</span>
             </div>
+
+            {/* Date */}
             <div className="text-xs text-muted-foreground font-mono hidden md:block">
               {new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
             </div>
+
+            {/* Notification Bell */}
+            <NotificationBell />
+
+            {/* User menu */}
+            <UserMenu />
           </div>
         </header>
 
@@ -246,6 +326,11 @@ export function Layout({ children }: LayoutProps) {
           {children}
         </div>
       </main>
+
+      {/* Global overlays */}
+      <NotificationDrawer />
+      <FloatingActivity />
+      <AiAssistant />
     </div>
   );
 }

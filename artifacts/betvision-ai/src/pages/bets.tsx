@@ -294,7 +294,7 @@ export default function Bets() {
         >
           {bets.map((bet) => {
             const s = STATUS_CONFIG[bet.status];
-            const emoji = SPORT_EMOJIS[bet.match.sport] ?? "🏟️";
+            const emoji = SPORT_EMOJIS[bet.match?.sport ?? ""] ?? "🏟️";
             return (
               <motion.div
                 key={bet.id}
@@ -318,11 +318,11 @@ export default function Bets() {
                         {s.label}
                       </span>
                       <span className="text-xs text-muted-foreground/60">
-                        {bet.match.sport} · {bet.match.league}
+                        {bet.match?.sport} · {bet.match?.league}
                       </span>
                     </div>
                     <h3 className="font-semibold text-sm mb-1">
-                      {bet.match.homeTeam} <span className="text-muted-foreground font-normal">vs</span> {bet.match.awayTeam}
+                      {bet.match?.homeTeam} <span className="text-muted-foreground font-normal">vs</span> {bet.match?.awayTeam}
                     </h3>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
                       <span>Pick: <span className="text-foreground font-semibold">{bet.outcome}</span></span>
@@ -337,16 +337,16 @@ export default function Bets() {
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
-                    {bet.profit !== null && (
+                    {bet.profit != null && (
                       <div className="text-right">
                         <div className="flex items-center gap-1 justify-end">
-                          {bet.profit >= 0
+                          {(bet.profit ?? 0) >= 0
                             ? <TrendingUp className="h-3.5 w-3.5" style={{ color: "hsl(152,100%,50%)" }} />
                             : <TrendingDown className="h-3.5 w-3.5" style={{ color: "hsl(0,84%,60%)" }} />
                           }
                           <span className="font-mono font-bold text-base"
-                            style={{ color: bet.profit >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)" }}>
-                            {bet.profit >= 0 ? "+" : ""}${Math.abs(bet.profit).toFixed(2)}
+                            style={{ color: (bet.profit ?? 0) >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)" }}>
+                            {(bet.profit ?? 0) >= 0 ? "+" : ""}${Math.abs(bet.profit ?? 0).toFixed(2)}
                           </span>
                         </div>
                         <div className="text-[10px] text-muted-foreground/50 text-right">P&L</div>
