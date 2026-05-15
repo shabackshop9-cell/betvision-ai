@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: BetVision AI API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: matches
+    description: Sports matches and events
+  - name: predictions
+    description: AI-powered predictions
+  - name: bets
+    description: User bet tracking
+  - name: dashboard
+    description: Dashboard summaries and stats
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,249 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List upcoming matches
+      parameters:
+        - name: sport
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [upcoming, live, finished]
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{id}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get match by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+        "404":
+          description: Not found
+
+  /predictions:
+    get:
+      operationId: listPredictions
+      tags: [predictions]
+      summary: List AI predictions
+      parameters:
+        - name: sport
+          in: query
+          schema:
+            type: string
+        - name: confidence_min
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prediction"
+
+  /predictions/trending:
+    get:
+      operationId: getTrendingPredictions
+      tags: [predictions]
+      summary: Get trending high-confidence predictions
+      responses:
+        "200":
+          description: Trending predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prediction"
+
+  /predictions/{id}:
+    get:
+      operationId: getPrediction
+      tags: [predictions]
+      summary: Get prediction by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Prediction details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prediction"
+        "404":
+          description: Not found
+
+  /bets:
+    get:
+      operationId: listBets
+      tags: [bets]
+      summary: List tracked bets
+      responses:
+        "200":
+          description: List of bets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bet"
+    post:
+      operationId: createBet
+      tags: [bets]
+      summary: Track a new bet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetInput"
+      responses:
+        "201":
+          description: Bet created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+        "400":
+          description: Invalid input
+
+  /bets/{id}:
+    get:
+      operationId: getBet
+      tags: [bets]
+      summary: Get bet by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bet details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBet
+      tags: [bets]
+      summary: Update bet result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetUpdate"
+      responses:
+        "200":
+          description: Updated bet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteBet
+      tags: [bets]
+      summary: Delete a bet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard stats summary
+      responses:
+        "200":
+          description: Dashboard summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/performance:
+    get:
+      operationId: getPerformanceByMonth
+      tags: [dashboard]
+      summary: Get monthly performance breakdown
+      responses:
+        "200":
+          description: Monthly performance data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyPerformance"
+
+  /dashboard/sport-breakdown:
+    get:
+      operationId: getSportBreakdown
+      tags: [dashboard]
+      summary: Get win rate and profit by sport
+      responses:
+        "200":
+          description: Sport breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportBreakdown"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +286,166 @@ components:
       required:
         - status
 
+    Match:
+      type: object
+      required: [id, homeTeam, awayTeam, sport, league, startTime, status]
+      properties:
+        id:
+          type: integer
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        sport:
+          type: string
+        league:
+          type: string
+        startTime:
+          type: string
+        status:
+          type: string
+          enum: [upcoming, live, finished]
+        homeScore:
+          type: ["integer", "null"]
+        awayScore:
+          type: ["integer", "null"]
+        venue:
+          type: ["string", "null"]
+
+    Prediction:
+      type: object
+      required: [id, matchId, outcome, confidence, odds, reasoning, match]
+      properties:
+        id:
+          type: integer
+        matchId:
+          type: integer
+        outcome:
+          type: string
+        confidence:
+          type: number
+        odds:
+          type: number
+        reasoning:
+          type: string
+        result:
+          type: ["string", "null"]
+        match:
+          $ref: "#/components/schemas/Match"
+        keyFactors:
+          type: ["string", "null"]
+
+    Bet:
+      type: object
+      required: [id, predictionId, matchId, amount, odds, outcome, status, createdAt]
+      properties:
+        id:
+          type: integer
+        predictionId:
+          type: ["integer", "null"]
+        matchId:
+          type: integer
+        amount:
+          type: number
+        odds:
+          type: number
+        outcome:
+          type: string
+        status:
+          type: string
+          enum: [pending, won, lost, void]
+        profit:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        match:
+          $ref: "#/components/schemas/Match"
+        notes:
+          type: ["string", "null"]
+
+    BetInput:
+      type: object
+      required: [matchId, amount, odds, outcome]
+      properties:
+        matchId:
+          type: integer
+        predictionId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        odds:
+          type: number
+        outcome:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    BetUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, won, lost, void]
+        profit:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+
+    DashboardSummary:
+      type: object
+      required: [totalBets, wonBets, lostBets, pendingBets, totalWagered, totalProfit, roi, winRate, currentStreak, bestStreak, aiAccuracy]
+      properties:
+        totalBets:
+          type: integer
+        wonBets:
+          type: integer
+        lostBets:
+          type: integer
+        pendingBets:
+          type: integer
+        totalWagered:
+          type: number
+        totalProfit:
+          type: number
+        roi:
+          type: number
+        winRate:
+          type: number
+        currentStreak:
+          type: integer
+        bestStreak:
+          type: integer
+        aiAccuracy:
+          type: number
+
+    MonthlyPerformance:
+      type: object
+      required: [month, bets, wins, losses, profit, roi]
+      properties:
+        month:
+          type: string
+        bets:
+          type: integer
+        wins:
+          type: integer
+        losses:
+          type: integer
+        profit:
+          type: number
+        roi:
+          type: number
+
+    SportBreakdown:
+      type: object
+      required: [sport, bets, winRate, profit, aiAccuracy]
+      properties:
+        sport:
+          type: string
+        bets:
+          type: integer
+        winRate:
+          type: number
+        profit:
+          type: number
+        aiAccuracy:
+          type: number
