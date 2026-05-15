@@ -3,8 +3,6 @@ import { useParams, Link } from "wouter";
 import {
   useGetPrediction,
   getGetPredictionQueryKey,
-  useListMatches,
-  getListMatchesQueryKey,
   useCreateBet,
   getListBetsQueryKey,
 } from "@workspace/api-client-react";
@@ -13,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Target, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import { MarketOddsPanel } from "@/components/market-odds-panel";
 
 function ConfidenceBar({ value }: { value: number }) {
   const pct = Math.round(value * 100);
@@ -181,6 +180,8 @@ export default function PredictionDetail() {
           )}
         </CardContent>
       </Card>
+
+      <MarketOddsPanel predictionId={prediction.id} />
 
       {prediction.match.status === "upcoming" && (
         <Card className="bg-card border-border">

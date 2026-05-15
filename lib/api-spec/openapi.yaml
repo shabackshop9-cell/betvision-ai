@@ -119,6 +119,27 @@ paths:
                 items:
                   $ref: "#/components/schemas/Prediction"
 
+  /predictions/{id}/market-odds:
+    get:
+      operationId: getMarketOdds
+      tags: [predictions]
+      summary: Get live market odds comparison for a prediction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Market odds comparison data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketOddsComparison"
+        "404":
+          description: Not found
+
   /predictions/{id}:
     get:
       operationId: getPrediction
@@ -449,3 +470,47 @@ components:
           type: number
         aiAccuracy:
           type: number
+
+    BookmakerLine:
+      type: object
+      required: [name, odds, impliedProbability, isSharp, movement]
+      properties:
+        name:
+          type: string
+        odds:
+          type: number
+        impliedProbability:
+          type: number
+        isSharp:
+          type: boolean
+        movement:
+          type: string
+          enum: [up, down, none]
+
+    MarketOddsComparison:
+      type: object
+      required: [predictionId, outcome, aiProbability, bestOdds, bestBook, valueEdge, valueRating, bookmakers, openingOdds, lastUpdated]
+      properties:
+        predictionId:
+          type: integer
+        outcome:
+          type: string
+        aiProbability:
+          type: number
+        bestOdds:
+          type: number
+        bestBook:
+          type: string
+        valueEdge:
+          type: number
+        valueRating:
+          type: string
+          enum: [strong, moderate, weak, negative]
+        openingOdds:
+          type: number
+        lastUpdated:
+          type: string
+        bookmakers:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookmakerLine"

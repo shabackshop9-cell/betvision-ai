@@ -27,6 +27,7 @@ import type {
   HealthStatus,
   ListMatchesParams,
   ListPredictionsParams,
+  MarketOddsComparison,
   Match,
   MonthlyPerformance,
   Prediction,
@@ -433,6 +434,83 @@ export function useGetTrendingPredictions<TData = Awaited<ReturnType<typeof getT
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetTrendingPredictionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetMarketOddsUrl = (id: number,) => {
+
+
+
+
+  return `/api/predictions/${id}/market-odds`
+}
+
+/**
+ * @summary Get live market odds comparison for a prediction
+ */
+export const getMarketOdds = async (id: number, options?: RequestInit): Promise<MarketOddsComparison> => {
+
+  return customFetch<MarketOddsComparison>(getGetMarketOddsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMarketOddsQueryKey = (id: number,) => {
+    return [
+    `/api/predictions/${id}/market-odds`
+    ] as const;
+    }
+
+
+export const getGetMarketOddsQueryOptions = <TData = Awaited<ReturnType<typeof getMarketOdds>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketOdds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMarketOddsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketOdds>>> = ({ signal }) => getMarketOdds(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketOdds>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMarketOddsQueryResult = NonNullable<Awaited<ReturnType<typeof getMarketOdds>>>
+export type GetMarketOddsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get live market odds comparison for a prediction
+ */
+
+export function useGetMarketOdds<TData = Awaited<ReturnType<typeof getMarketOdds>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketOdds>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMarketOddsQueryOptions(id,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

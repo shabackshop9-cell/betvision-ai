@@ -135,6 +135,46 @@ export interface SportBreakdown {
   aiAccuracy: number;
 }
 
+export type BookmakerLineMovement = typeof BookmakerLineMovement[keyof typeof BookmakerLineMovement];
+
+
+export const BookmakerLineMovement = {
+  up: 'up',
+  down: 'down',
+  none: 'none',
+} as const;
+
+export interface BookmakerLine {
+  name: string;
+  odds: number;
+  impliedProbability: number;
+  isSharp: boolean;
+  movement: BookmakerLineMovement;
+}
+
+export type MarketOddsComparisonValueRating = typeof MarketOddsComparisonValueRating[keyof typeof MarketOddsComparisonValueRating];
+
+
+export const MarketOddsComparisonValueRating = {
+  strong: 'strong',
+  moderate: 'moderate',
+  weak: 'weak',
+  negative: 'negative',
+} as const;
+
+export interface MarketOddsComparison {
+  predictionId: number;
+  outcome: string;
+  aiProbability: number;
+  bestOdds: number;
+  bestBook: string;
+  valueEdge: number;
+  valueRating: MarketOddsComparisonValueRating;
+  openingOdds: number;
+  lastUpdated: string;
+  bookmakers: BookmakerLine[];
+}
+
 export type ListMatchesParams = {
 sport?: string;
 status?: ListMatchesStatus;

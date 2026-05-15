@@ -123,6 +123,33 @@ export const GetTrendingPredictionsResponse = zod.array(GetTrendingPredictionsRe
 
 
 /**
+ * @summary Get live market odds comparison for a prediction
+ */
+export const GetMarketOddsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetMarketOddsResponse = zod.object({
+  "predictionId": zod.number(),
+  "outcome": zod.string(),
+  "aiProbability": zod.number(),
+  "bestOdds": zod.number(),
+  "bestBook": zod.string(),
+  "valueEdge": zod.number(),
+  "valueRating": zod.enum(['strong', 'moderate', 'weak', 'negative']),
+  "openingOdds": zod.number(),
+  "lastUpdated": zod.string(),
+  "bookmakers": zod.array(zod.object({
+  "name": zod.string(),
+  "odds": zod.number(),
+  "impliedProbability": zod.number(),
+  "isSharp": zod.boolean(),
+  "movement": zod.enum(['up', 'down', 'none'])
+}))
+})
+
+
+/**
  * @summary Get prediction by ID
  */
 export const GetPredictionParams = zod.object({
