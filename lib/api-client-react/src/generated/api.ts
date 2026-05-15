@@ -23,6 +23,7 @@ import type {
   Bet,
   BetInput,
   BetUpdate,
+  DailyPnl,
   DashboardSummary,
   GetValueBetsParams,
   HealthStatus,
@@ -1118,6 +1119,83 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetDashboardSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetDailyPnlUrl = () => {
+
+
+
+
+  return `/api/dashboard/daily-pnl`
+}
+
+/**
+ * @summary Get daily profit and loss data for the calendar heatmap
+ */
+export const getDailyPnl = async ( options?: RequestInit): Promise<DailyPnl[]> => {
+
+  return customFetch<DailyPnl[]>(getGetDailyPnlUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDailyPnlQueryKey = () => {
+    return [
+    `/api/dashboard/daily-pnl`
+    ] as const;
+    }
+
+
+export const getGetDailyPnlQueryOptions = <TData = Awaited<ReturnType<typeof getDailyPnl>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDailyPnl>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDailyPnlQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDailyPnl>>> = ({ signal }) => getDailyPnl({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDailyPnl>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDailyPnlQueryResult = NonNullable<Awaited<ReturnType<typeof getDailyPnl>>>
+export type GetDailyPnlQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get daily profit and loss data for the calendar heatmap
+ */
+
+export function useGetDailyPnl<TData = Awaited<ReturnType<typeof getDailyPnl>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDailyPnl>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDailyPnlQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

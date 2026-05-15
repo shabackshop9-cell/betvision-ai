@@ -135,6 +135,14 @@ export interface SportBreakdown {
   aiAccuracy: number;
 }
 
+export interface DailyPnl {
+  date: string;
+  profit: number;
+  bets: number;
+  wins: number;
+  losses: number;
+}
+
 export type PredictionWithValueValueRating = typeof PredictionWithValueValueRating[keyof typeof PredictionWithValueValueRating];
 
 

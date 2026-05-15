@@ -6,6 +6,7 @@ import {
   useGetSportBreakdown,
   getGetSportBreakdownQueryKey,
 } from "@workspace/api-client-react";
+import { PnlCalendar } from "@/components/pnl-calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -126,6 +127,8 @@ export default function Analytics() {
           )}
         </CardContent>
       </Card>
+
+      <PnlCalendar />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="bg-card border-border">

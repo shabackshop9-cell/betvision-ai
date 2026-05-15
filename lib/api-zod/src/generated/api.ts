@@ -359,6 +359,19 @@ export const GetDashboardSummaryResponse = zod.object({
 
 
 /**
+ * @summary Get daily profit and loss data for the calendar heatmap
+ */
+export const GetDailyPnlResponseItem = zod.object({
+  "date": zod.string(),
+  "profit": zod.number(),
+  "bets": zod.number(),
+  "wins": zod.number(),
+  "losses": zod.number()
+})
+export const GetDailyPnlResponse = zod.array(GetDailyPnlResponseItem)
+
+
+/**
  * @summary Get monthly performance breakdown
  */
 export const GetPerformanceByMonthResponseItem = zod.object({

@@ -13,6 +13,7 @@ export * from './betUpdate';
 export * from './betUpdateStatus';
 export * from './bookmakerLine';
 export * from './bookmakerLineMovement';
+export * from './dailyPnl';
 export * from './dashboardSummary';
 export * from './getValueBetsParams';
 export * from './getValueBetsRating';
