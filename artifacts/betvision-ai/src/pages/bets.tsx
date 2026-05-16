@@ -1,23 +1,12 @@
 import { useState } from "react";
 import {
-  useListBets,
-  getListBetsQueryKey,
-  useUpdateBet,
-  useDeleteBet,
-  useListMatches,
-  getListMatchesQueryKey,
-  useCreateBet,
+  useListBets, getListBetsQueryKey, useUpdateBet, useDeleteBet,
+  useListMatches, getListMatchesQueryKey, useCreateBet,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, PlusCircle, Trash2, CheckCircle2, XCircle, BookOpen, TrendingUp, TrendingDown } from "lucide-react";
-
-const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  pending: { label: "PENDING", color: "#F5C140", bg: "rgba(245,193,64,0.08)", border: "rgba(245,193,64,0.25)" },
-  won: { label: "WON", color: "hsl(152,100%,50%)", bg: "rgba(0,255,135,0.08)", border: "rgba(0,255,135,0.25)" },
-  lost: { label: "LOST", color: "hsl(0,84%,60%)", bg: "rgba(255,60,60,0.08)", border: "rgba(255,60,60,0.2)" },
-  void: { label: "VOID", color: "hsl(215,20%,50%)", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.1)" },
-};
+import { useLanguage } from "@/i18n";
 
 const SPORT_EMOJIS: Record<string, string> = { Football: "⚽", Basketball: "🏀", Tennis: "🎾" };
 
@@ -26,6 +15,7 @@ function inputClass() {
 }
 
 export default function Bets() {
+  const { tr } = useLanguage();
   const queryClient = useQueryClient();
   const { data: bets, isLoading } = useListBets({ query: { queryKey: getListBetsQueryKey() } });
   const { data: matches } = useListMatches(undefined, { query: { queryKey: getListMatchesQueryKey() } });
@@ -37,6 +27,13 @@ export default function Bets() {
   const [form, setForm] = useState({ matchId: "", amount: "", odds: "", outcome: "", notes: "" });
   const [formError, setFormError] = useState("");
   const [formSuccess, setFormSuccess] = useState(false);
+
+  const STATUS_CONFIG = {
+    pending: { label: tr.bets.statuses.pending, color: "#F5C140", bg: "rgba(245,193,64,0.08)", border: "rgba(245,193,64,0.25)" },
+    won: { label: tr.bets.statuses.won, color: "hsl(152,100%,50%)", bg: "rgba(0,255,135,0.08)", border: "rgba(0,255,135,0.25)" },
+    lost: { label: tr.bets.statuses.lost, color: "hsl(0,84%,60%)", bg: "rgba(255,60,60,0.08)", border: "rgba(255,60,60,0.2)" },
+    void: { label: tr.bets.statuses.void, color: "hsl(215,20%,50%)", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.1)" },
+  };
 
   const inputStyle = {
     background: "rgba(255,255,255,0.04)",
@@ -67,7 +64,7 @@ export default function Bets() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.matchId || !form.amount || !form.odds || !form.outcome) {
-      setFormError("All required fields must be filled.");
+      setFormError(tr.bets.fillRequired);
       return;
     }
     setFormError("");
@@ -88,7 +85,7 @@ export default function Bets() {
           queryClient.invalidateQueries({ queryKey: getListBetsQueryKey() });
           setTimeout(() => { setFormSuccess(false); setShowForm(false); }, 1500);
         },
-        onError: () => setFormError("Failed to create bet. Try again."),
+        onError: () => setFormError(tr.bets.failedCreate),
       }
     );
   }
@@ -101,16 +98,15 @@ export default function Bets() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <div className="h-1 w-5 rounded-full bg-primary" style={{ boxShadow: "0 0 8px rgba(0,255,135,0.8)" }} />
-              <span className="text-xs font-semibold tracking-widest uppercase text-primary">Bet Tracker</span>
+              <span className="text-xs font-semibold tracking-widest uppercase text-primary">{tr.bets.betTracker}</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">My Wagers</h1>
-            <p className="text-muted-foreground mt-1 text-sm">Track every bet, settle results, monitor your record.</p>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{tr.bets.myWagers}</h1>
+            <p className="text-muted-foreground mt-1 text-sm">{tr.bets.subtitle}</p>
           </div>
           <motion.button
             whileHover={{ scale: 1.02 }}
@@ -124,7 +120,7 @@ export default function Bets() {
             }}
           >
             <PlusCircle className="h-4 w-4" />
-            {showForm ? "Cancel" : "New Bet"}
+            {showForm ? tr.bets.cancel : tr.bets.newBet}
           </motion.button>
         </div>
       </motion.div>
@@ -138,10 +134,10 @@ export default function Bets() {
           className="grid grid-cols-2 sm:grid-cols-4 gap-3"
         >
           {[
-            { label: "Total P&L", value: `${totalProfit >= 0 ? "+" : ""}$${totalProfit.toFixed(2)}`, color: totalProfit >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)", bg: totalProfit >= 0 ? "rgba(0,255,135,0.06)" : "rgba(255,60,60,0.06)" },
-            { label: "Won", value: wonBets.toString(), color: "hsl(152,100%,50%)", bg: "rgba(0,255,135,0.06)" },
-            { label: "Lost", value: lostBets.toString(), color: "hsl(0,84%,60%)", bg: "rgba(255,60,60,0.06)" },
-            { label: "Pending", value: pendingBets.toString(), color: "#F5C140", bg: "rgba(245,193,64,0.06)" },
+            { label: tr.bets.totalPnl, value: `${totalProfit >= 0 ? "+" : ""}$${totalProfit.toFixed(2)}`, color: totalProfit >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)", bg: totalProfit >= 0 ? "rgba(0,255,135,0.06)" : "rgba(255,60,60,0.06)" },
+            { label: tr.bets.won, value: wonBets.toString(), color: "hsl(152,100%,50%)", bg: "rgba(0,255,135,0.06)" },
+            { label: tr.bets.lost, value: lostBets.toString(), color: "hsl(0,84%,60%)", bg: "rgba(255,60,60,0.06)" },
+            { label: tr.bets.pending, value: pendingBets.toString(), color: "#F5C140", bg: "rgba(245,193,64,0.06)" },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl p-4"
               style={{ background: s.bg, border: `1px solid ${s.color}22` }}>
@@ -170,19 +166,19 @@ export default function Bets() {
               <div className="px-6 py-4 flex items-center gap-2"
                 style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
                 <BookOpen className="h-4 w-4 text-primary" />
-                <span className="font-bold text-sm">Track a New Bet</span>
+                <span className="font-bold text-sm">{tr.bets.trackNewBet}</span>
               </div>
               <div className="p-6">
                 {formSuccess ? (
                   <div className="flex items-center gap-3" style={{ color: "hsl(152,100%,50%)" }}>
                     <CheckCircle2 className="h-5 w-5" />
-                    <span className="font-semibold">Bet tracked successfully!</span>
+                    <span className="font-semibold">{tr.bets.betTracked}</span>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
                       {
-                        label: "Match *",
+                        label: `${tr.bets.match} ${tr.bets.required}`,
                         node: (
                           <select
                             value={form.matchId}
@@ -192,7 +188,7 @@ export default function Bets() {
                             onFocus={inputFocus}
                             onBlur={inputBlur}
                           >
-                            <option value="">Select match...</option>
+                            <option value="">{tr.bets.placeholders.match}</option>
                             {upcomingMatches.map((m) => (
                               <option key={m.id} value={m.id}>
                                 {SPORT_EMOJIS[m.sport] ?? "🏟️"} {m.homeTeam} vs {m.awayTeam}
@@ -202,16 +198,16 @@ export default function Bets() {
                         ),
                       },
                       {
-                        label: "Your Pick *",
+                        label: `${tr.bets.yourPick} ${tr.bets.required}`,
                         node: (
                           <input type="text" value={form.outcome}
                             onChange={(e) => setForm((f) => ({ ...f, outcome: e.target.value }))}
-                            placeholder="e.g. Home Win"
+                            placeholder={tr.bets.placeholders.pick}
                             className={inputClass()} style={inputStyle} onFocus={inputFocus} onBlur={inputBlur} />
                         ),
                       },
                       {
-                        label: "Stake ($) *",
+                        label: `${tr.bets.stake} ${tr.bets.required}`,
                         node: (
                           <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-mono text-sm">$</span>
@@ -223,7 +219,7 @@ export default function Bets() {
                         ),
                       },
                       {
-                        label: "Odds *",
+                        label: `${tr.bets.odds} ${tr.bets.required}`,
                         node: (
                           <input type="number" min="1" step="0.01" value={form.odds}
                             onChange={(e) => setForm((f) => ({ ...f, odds: e.target.value }))}
@@ -233,19 +229,17 @@ export default function Bets() {
                       },
                     ].map(({ label, node }) => (
                       <div key={label}>
-                        <label className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground block mb-2">
-                          {label}
-                        </label>
+                        <label className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground block mb-2">{label}</label>
                         {node}
                       </div>
                     ))}
                     <div className="sm:col-span-2">
                       <label className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground block mb-2">
-                        Notes (optional)
+                        {tr.bets.notes}
                       </label>
                       <input type="text" value={form.notes}
                         onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-                        placeholder="Your reasoning..."
+                        placeholder={tr.bets.placeholders.reasoning}
                         className={inputClass()} style={inputStyle} onFocus={inputFocus} onBlur={inputBlur} />
                     </div>
                     {formError && (
@@ -255,12 +249,12 @@ export default function Bets() {
                       <button type="submit" disabled={createBet.isPending}
                         className="px-6 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 transition-all"
                         style={{ background: "hsl(152,100%,50%)", color: "hsl(222,47%,4%)", boxShadow: "0 0 20px rgba(0,255,135,0.3)" }}>
-                        {createBet.isPending ? "Saving..." : "Save Bet →"}
+                        {createBet.isPending ? tr.bets.saving : tr.bets.saveBet}
                       </button>
                       <button type="button" onClick={() => setShowForm(false)}
                         className="px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"
                         style={{ background: "rgba(255,255,255,0.05)", color: "hsl(215,20%,55%)" }}>
-                        Cancel
+                        {tr.bets.cancel}
                       </button>
                     </div>
                   </form>
@@ -280,20 +274,19 @@ export default function Bets() {
         <div className="flex flex-col items-center justify-center py-20 rounded-2xl text-center"
           style={{ background: "rgba(255,255,255,0.02)", border: "1px dashed rgba(255,255,255,0.08)" }}>
           <AlertCircle className="h-10 w-10 text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">No bets tracked yet.</p>
+          <p className="text-muted-foreground">{tr.bets.noTransactions}</p>
           <button onClick={() => setShowForm(true)} className="mt-4 text-sm font-semibold" style={{ color: "hsl(152,100%,50%)" }}>
-            Add your first bet →
+            {tr.bets.addFirst}
           </button>
         </div>
       ) : (
         <motion.div
-          initial="hidden"
-          animate="show"
+          initial="hidden" animate="show"
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
           className="space-y-3"
         >
           {bets.map((bet) => {
-            const s = STATUS_CONFIG[bet.status];
+            const s = STATUS_CONFIG[bet.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.pending;
             const emoji = SPORT_EMOJIS[bet.match?.sport ?? ""] ?? "🏟️";
             return (
               <motion.div
@@ -301,20 +294,14 @@ export default function Bets() {
                 variants={{ hidden: { opacity: 0, x: -16 }, show: { opacity: 1, x: 0 } }}
                 whileHover={{ y: -2 }}
                 className="rounded-2xl p-4 relative overflow-hidden transition-all duration-200"
-                style={{
-                  background: "rgba(255,255,255,0.025)",
-                  border: `1px solid ${s.border}`,
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-                }}
+                style={{ background: "rgba(255,255,255,0.025)", border: `1px solid ${s.border}`, boxShadow: "0 4px 20px rgba(0,0,0,0.2)" }}
               >
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                       <span className="text-sm">{emoji}</span>
-                      <span
-                        className="text-[10px] font-bold tracking-widest px-2 py-0.5 rounded-md"
-                        style={{ background: s.bg, color: s.color, border: `1px solid ${s.border}` }}
-                      >
+                      <span className="text-[10px] font-bold tracking-widest px-2 py-0.5 rounded-md"
+                        style={{ background: s.bg, color: s.color, border: `1px solid ${s.border}` }}>
                         {s.label}
                       </span>
                       <span className="text-xs text-muted-foreground/60">
@@ -322,18 +309,16 @@ export default function Bets() {
                       </span>
                     </div>
                     <h3 className="font-semibold text-sm mb-1">
-                      {bet.match?.homeTeam} <span className="text-muted-foreground font-normal">vs</span> {bet.match?.awayTeam}
+                      {bet.match?.homeTeam} <span className="text-muted-foreground font-normal">{tr.common.vs}</span> {bet.match?.awayTeam}
                     </h3>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-                      <span>Pick: <span className="text-foreground font-semibold">{bet.outcome}</span></span>
+                      <span>{tr.bets.yourPick}: <span className="text-foreground font-semibold">{bet.outcome}</span></span>
                       <span className="text-white/10">·</span>
                       <span className="font-mono font-semibold">${bet.amount.toFixed(2)}</span>
                       <span className="text-white/10">@</span>
                       <span className="font-mono">{bet.odds}x</span>
                     </div>
-                    {bet.notes && (
-                      <p className="text-xs text-muted-foreground/50 mt-1 italic">{bet.notes}</p>
-                    )}
+                    {bet.notes && <p className="text-xs text-muted-foreground/50 mt-1 italic">{bet.notes}</p>}
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
@@ -349,7 +334,7 @@ export default function Bets() {
                             {(bet.profit ?? 0) >= 0 ? "+" : ""}${Math.abs(bet.profit ?? 0).toFixed(2)}
                           </span>
                         </div>
-                        <div className="text-[10px] text-muted-foreground/50 text-right">P&L</div>
+                        <div className="text-[10px] text-muted-foreground/50 text-right">{tr.bets.pnl}</div>
                       </div>
                     )}
 
@@ -361,7 +346,7 @@ export default function Bets() {
                           onClick={() => handleSettleBet(bet.id, "won", bet.amount, bet.odds)}
                           className="h-8 w-8 rounded-xl flex items-center justify-center transition-all"
                           style={{ background: "rgba(0,255,135,0.1)", border: "1px solid rgba(0,255,135,0.2)" }}
-                          title="Mark as Won"
+                          title={tr.bets.markWon}
                         >
                           <CheckCircle2 className="h-4 w-4" style={{ color: "hsl(152,100%,50%)" }} />
                         </motion.button>
@@ -371,7 +356,7 @@ export default function Bets() {
                           onClick={() => handleSettleBet(bet.id, "lost", bet.amount, bet.odds)}
                           className="h-8 w-8 rounded-xl flex items-center justify-center transition-all"
                           style={{ background: "rgba(255,60,60,0.1)", border: "1px solid rgba(255,60,60,0.2)" }}
-                          title="Mark as Lost"
+                          title={tr.bets.markLost}
                         >
                           <XCircle className="h-4 w-4" style={{ color: "hsl(0,84%,60%)" }} />
                         </motion.button>
@@ -384,7 +369,7 @@ export default function Bets() {
                       onClick={() => handleDelete(bet.id)}
                       className="h-8 w-8 rounded-xl flex items-center justify-center transition-all text-muted-foreground hover:text-red-400"
                       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
-                      title="Delete"
+                      title={tr.bets.delete}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </motion.button>

@@ -8,16 +8,10 @@ import {
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, AlertCircle, Zap, TrendingUp, Target } from "lucide-react";
+import { useLanguage } from "@/i18n";
 
-const SPORTS = ["All", "Football", "Basketball", "Tennis"];
+const SPORT_KEYS = ["All", "Football", "Basketball", "Tennis"] as const;
 const SPORT_EMOJIS: Record<string, string> = { Football: "⚽", Basketball: "🏀", Tennis: "🎾", All: "🏟️" };
-
-const VALUE_CONFIG = {
-  strong: { label: "Strong Value", color: "hsl(152,100%,50%)", bg: "rgba(0,255,135,0.08)", border: "rgba(0,255,135,0.25)" },
-  moderate: { label: "Moderate Value", color: "#F5C140", bg: "rgba(245,193,64,0.08)", border: "rgba(245,193,64,0.25)" },
-  weak: { label: "Weak Value", color: "hsl(215,20%,55%)", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.08)" },
-  negative: { label: "No Value", color: "hsl(0,84%,60%)", bg: "rgba(255,60,60,0.08)", border: "rgba(255,60,60,0.2)" },
-} as const;
 
 type ViewMode = "all" | "value";
 type ValueRating = "all" | "strong" | "moderate" | "weak" | "negative";
@@ -34,10 +28,8 @@ function ConfidenceBar({ value, delay = 0 }: { value: number; delay?: number }) 
   return (
     <div className="flex items-center gap-2 w-full">
       <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${width}%`, background: color, boxShadow: glow, transition: "width 0.9s cubic-bezier(0.34,1.56,0.64,1)" }}
-        />
+        <div className="h-full rounded-full"
+          style={{ width: `${width}%`, background: color, boxShadow: glow, transition: "width 0.9s cubic-bezier(0.34,1.56,0.64,1)" }} />
       </div>
       <span className="font-mono text-xs tabular-nums w-8 text-right font-bold" style={{ color }}>{pct}%</span>
     </div>
@@ -45,9 +37,24 @@ function ConfidenceBar({ value, delay = 0 }: { value: number; delay?: number }) 
 }
 
 export default function Predictions() {
+  const { tr } = useLanguage();
   const [sport, setSport] = useState("All");
   const [view, setView] = useState<ViewMode>("all");
   const [ratingFilter, setRatingFilter] = useState<ValueRating>("all");
+
+  const VALUE_CONFIG = {
+    strong: { label: tr.predictions.value.strong, color: "hsl(152,100%,50%)", bg: "rgba(0,255,135,0.08)", border: "rgba(0,255,135,0.25)" },
+    moderate: { label: tr.predictions.value.moderate, color: "#F5C140", bg: "rgba(245,193,64,0.08)", border: "rgba(245,193,64,0.25)" },
+    weak: { label: tr.predictions.value.weak, color: "hsl(215,20%,55%)", bg: "rgba(255,255,255,0.04)", border: "rgba(255,255,255,0.08)" },
+    negative: { label: tr.predictions.value.negative, color: "hsl(0,84%,60%)", bg: "rgba(255,60,60,0.08)", border: "rgba(255,60,60,0.2)" },
+  } as const;
+
+  const SPORT_LABELS: Record<string, string> = {
+    All: tr.predictions.sports.all,
+    Football: tr.predictions.sports.football,
+    Basketball: tr.predictions.sports.basketball,
+    Tennis: tr.predictions.sports.tennis,
+  };
 
   const allParams = sport !== "All" ? { sport } : undefined;
   const { data: predictions, isLoading: loadingAll } = useListPredictions(allParams, {
@@ -68,25 +75,21 @@ export default function Predictions() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <div className="h-1 w-5 rounded-full bg-primary" style={{ boxShadow: "0 0 8px rgba(0,255,135,0.8)" }} />
-              <span className="text-xs font-semibold tracking-widest uppercase text-primary">AI Predictions</span>
+              <span className="text-xs font-semibold tracking-widest uppercase text-primary">{tr.predictions.label}</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-              {view === "value" ? "Value Bets" : "Signal Feed"}
+              {view === "value" ? tr.predictions.valueBets : tr.predictions.signalFeed}
             </h1>
             <p className="text-muted-foreground mt-1 text-sm">
-              {view === "value"
-                ? "Ranked by market edge — highest value first"
-                : "AI-generated picks sorted by confidence"}
+              {view === "value" ? tr.predictions.rankedByEdge : tr.predictions.aiGeneratedPicks}
             </p>
           </div>
 
-          {/* View toggle */}
           <div className="flex items-center gap-1 p-1 rounded-xl" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
             <button
               onClick={() => setView("all")}
@@ -96,7 +99,7 @@ export default function Predictions() {
                 color: view === "all" ? "hsl(210,40%,96%)" : "hsl(215,20%,50%)",
               }}
             >
-              All Picks
+              {tr.predictions.allPicks}
             </button>
             <button
               onClick={() => setView("value")}
@@ -108,7 +111,7 @@ export default function Predictions() {
               }}
             >
               <Zap className="h-3.5 w-3.5" />
-              Value Bets
+              {tr.predictions.valueBets}
             </button>
           </div>
         </div>
@@ -117,7 +120,7 @@ export default function Predictions() {
       {/* Sport filters */}
       <div className="flex gap-2 flex-wrap items-center">
         <div className="flex gap-2 flex-wrap">
-          {SPORTS.map((s) => (
+          {SPORT_KEYS.map((s) => (
             <button
               key={s}
               onClick={() => setSport(s)}
@@ -129,7 +132,7 @@ export default function Predictions() {
               }}
             >
               <span className="text-sm">{SPORT_EMOJIS[s]}</span>
-              {s}
+              {SPORT_LABELS[s]}
             </button>
           ))}
         </div>
@@ -151,7 +154,7 @@ export default function Predictions() {
                     color: isActive ? (cfg?.color ?? "hsl(210,40%,96%)") : "hsl(215,20%,50%)",
                   }}
                 >
-                  {r === "all" ? "All Ratings" : cfg!.label}
+                  {r === "all" ? tr.predictions.allRatings : cfg!.label}
                 </button>
               );
             })}
@@ -185,12 +188,8 @@ export default function Predictions() {
                     boxShadow: isActive ? `0 0 20px ${cfg.bg}` : "none",
                   }}
                 >
-                  <div className="text-2xl font-mono font-bold mb-1" style={{ color: isActive ? cfg.color : "hsl(210,40%,90%)" }}>
-                    {count}
-                  </div>
-                  <div className="text-xs font-medium" style={{ color: isActive ? cfg.color : "hsl(215,20%,50%)" }}>
-                    {cfg.label}
-                  </div>
+                  <div className="text-2xl font-mono font-bold mb-1" style={{ color: isActive ? cfg.color : "hsl(210,40%,90%)" }}>{count}</div>
+                  <div className="text-xs font-medium" style={{ color: isActive ? cfg.color : "hsl(215,20%,50%)" }}>{cfg.label}</div>
                 </motion.button>
               );
             })}
@@ -207,12 +206,11 @@ export default function Predictions() {
         <div className="flex flex-col items-center justify-center py-20 rounded-2xl text-center"
           style={{ background: "rgba(255,255,255,0.02)", border: "1px dashed rgba(255,255,255,0.08)" }}>
           <AlertCircle className="h-10 w-10 text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">No predictions found for this filter.</p>
+          <p className="text-muted-foreground">{tr.predictions.noResults}</p>
         </div>
       ) : (
         <motion.div
-          initial="hidden"
-          animate="show"
+          initial="hidden" animate="show"
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
           className="space-y-3"
         >
@@ -223,7 +221,6 @@ export default function Predictions() {
             const valCfg = hasValue && "valueRating" in pred
               ? VALUE_CONFIG[pred.valueRating as keyof typeof VALUE_CONFIG]
               : null;
-
             return (
               <motion.div
                 key={pred.id}
@@ -260,7 +257,7 @@ export default function Predictions() {
                                   : { background: "rgba(255,60,60,0.12)", color: "hsl(0,84%,60%)", border: "1px solid rgba(255,60,60,0.25)" }
                               }
                             >
-                              {pred.result === "correct" ? "✓ Correct" : "✗ Wrong"}
+                              {pred.result === "correct" ? tr.predictions.correct : tr.predictions.wrong}
                             </span>
                           )}
                           {hasValue && "valueRating" in pred && "valueEdge" in pred && valCfg && (
@@ -274,14 +271,12 @@ export default function Predictions() {
                           )}
                         </div>
                         <h3 className="font-bold text-sm leading-snug mb-2">
-                          {pred.match.homeTeam}{" "}
-                          <span className="text-muted-foreground font-normal">vs</span>{" "}
-                          {pred.match.awayTeam}
+                          {pred.match.homeTeam} <span className="text-muted-foreground font-normal">{tr.common.vs}</span> {pred.match.awayTeam}
                         </h3>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap mb-3">
                           <span className="flex items-center gap-1">
                             <Target className="h-3 w-3" />
-                            Pick: <span className="text-foreground font-semibold ml-1">{pred.outcome}</span>
+                            {tr.predictions.pick}: <span className="text-foreground font-semibold ml-1">{pred.outcome}</span>
                           </span>
                           <span className="text-white/10">·</span>
                           <span className="font-mono">{pred.odds}x</span>

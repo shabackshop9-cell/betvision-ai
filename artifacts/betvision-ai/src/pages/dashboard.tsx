@@ -3,6 +3,7 @@ import { ArrowUpRight, TrendingUp, Target, Flame, Hash, Brain, ChevronRight, Cpu
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/i18n";
 
 import type { Variants } from "framer-motion";
 
@@ -47,10 +48,8 @@ function ConfidenceBar({ value, delay = 0 }: { value: number; delay?: number }) 
   return (
     <div className="flex items-center gap-2 w-full">
       <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
-        <div
-          className="h-full rounded-full transition-all duration-1000 ease-out"
-          style={{ width: `${width}%`, background: color, boxShadow: glow }}
-        />
+        <div className="h-full rounded-full transition-all duration-1000 ease-out"
+          style={{ width: `${width}%`, background: color, boxShadow: glow }} />
       </div>
       <span className="font-mono text-xs tabular-nums w-8 text-right font-semibold" style={{ color }}>{pct}%</span>
     </div>
@@ -77,10 +76,8 @@ function StatCard({
       variants={item}
       className="relative rounded-2xl p-5 overflow-hidden group cursor-default"
       style={{
-        background: "rgba(255,255,255,0.025)",
-        border: `1px solid ${s.border}`,
-        backdropFilter: "blur(20px)",
-        boxShadow: `0 8px 32px rgba(0,0,0,0.3), 0 0 40px ${s.glow}`,
+        background: "rgba(255,255,255,0.025)", border: `1px solid ${s.border}`,
+        backdropFilter: "blur(20px)", boxShadow: `0 8px 32px rgba(0,0,0,0.3), 0 0 40px ${s.glow}`,
         transition: "all 0.3s ease",
       }}
       whileHover={{ y: -3, boxShadow: `0 16px 48px rgba(0,0,0,0.4), 0 0 60px ${s.glow}` }}
@@ -100,6 +97,8 @@ function StatCard({
 }
 
 export default function Dashboard() {
+  const { tr } = useLanguage();
+
   const { data: summary, isLoading: loadingSummary } = useGetDashboardSummary({
     query: { queryKey: getGetDashboardSummaryQueryKey() },
   });
@@ -107,66 +106,56 @@ export default function Dashboard() {
     query: { queryKey: getGetTrendingPredictionsQueryKey() },
   });
 
+  const hour = new Date().getHours();
+  const greetingKey = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const greeting = tr.greeting[greetingKey];
+
   return (
     <div className="space-y-8">
       {/* Hero */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
         <div className="flex items-center gap-2 mb-1">
           <div className="h-1 w-6 rounded-full bg-primary" style={{ boxShadow: "0 0 8px rgba(0,255,135,0.8)" }} />
-          <span className="text-xs font-semibold tracking-widest uppercase text-primary">Command Center</span>
+          <span className="text-xs font-semibold tracking-widest uppercase text-primary">{tr.dashboard.commandCenter}</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-          Good {new Date().getHours() < 12 ? "Morning" : new Date().getHours() < 17 ? "Afternoon" : "Evening"},{" "}
-          <span className="gradient-text-neon">Analyst</span>
+          {greeting}, <span className="gradient-text-neon">{tr.userMenu.analyst}</span>
         </h1>
-        <p className="text-muted-foreground mt-1.5 text-sm">
-          Real-time AI predictions · Market odds · Performance analytics
-        </p>
+        <p className="text-muted-foreground mt-1.5 text-sm">{tr.dashboard.subtitle}</p>
       </motion.div>
 
       {/* Stats Grid */}
       {loadingSummary ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-32 rounded-2xl skeleton-shimmer" />
-          ))}
+          {[...Array(4)].map((_, i) => <div key={i} className="h-32 rounded-2xl skeleton-shimmer" />)}
         </div>
       ) : summary ? (
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4"
-        >
+        <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            label="Total Profit"
+            label={tr.dashboard.totalProfit}
             value={<AnimatedNumber value={summary.totalProfit} prefix="$" decimals={2} />}
-            sub={`ROI: ${summary.roi.toFixed(1)}%`}
+            sub={`${tr.dashboard.performance.roi}: ${summary.roi.toFixed(1)}%`}
             subColor={summary.roi >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)"}
-            icon={TrendingUp}
-            accent="neon"
+            icon={TrendingUp} accent="neon"
           />
           <StatCard
-            label="Win Rate"
+            label={tr.dashboard.winRate}
             value={<AnimatedNumber value={summary.winRate} suffix="%" />}
-            sub={`AI Accuracy: ${summary.aiAccuracy.toFixed(1)}%`}
+            sub={`${tr.dashboard.aiAccuracy}: ${summary.aiAccuracy.toFixed(1)}%`}
             subColor="hsl(258,88%,66%)"
-            icon={Target}
-            accent="gold"
+            icon={Target} accent="gold"
           />
           <StatCard
-            label="Hot Streak"
+            label={tr.dashboard.hotStreak}
             value={`${summary.currentStreak > 0 ? "🔥 " : ""}${summary.currentStreak}W`}
-            sub={`Best: ${summary.bestStreak} wins`}
-            icon={Flame}
-            accent="purple"
+            sub={`${tr.dashboard.bestWins}: ${summary.bestStreak} ${tr.dashboard.wins}`}
+            icon={Flame} accent="purple"
           />
           <StatCard
-            label="Tracked Bets"
+            label={tr.dashboard.trackedBets}
             value={summary.totalBets}
-            sub={`${summary.wonBets}W · ${summary.lostBets}L · ${summary.pendingBets} pending`}
-            icon={Hash}
-            accent="default"
+            sub={`${summary.wonBets}W · ${summary.lostBets}L · ${summary.pendingBets} ${tr.dashboard.pending}`}
+            icon={Hash} accent="default"
           />
         </motion.div>
       ) : null}
@@ -178,14 +167,14 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-primary" />
-              <h2 className="font-bold text-base">Trending Signals</h2>
+              <h2 className="font-bold text-base">{tr.dashboard.trendingSignals}</h2>
               <span className="text-xs px-2 py-0.5 rounded-full font-semibold"
                 style={{ background: "rgba(0,255,135,0.1)", color: "hsl(152,100%,50%)", border: "1px solid rgba(0,255,135,0.2)" }}>
-                LIVE
+                {tr.dashboard.live}
               </span>
             </div>
             <Link href="/predictions" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors font-medium">
-              View all <ArrowUpRight className="h-3 w-3" />
+              {tr.dashboard.viewAll} <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>
 
@@ -225,10 +214,10 @@ export default function Dashboard() {
                                 <span className="text-xs text-muted-foreground/60 truncate">{pred.match.league}</span>
                               </div>
                               <p className="font-semibold text-sm leading-snug mb-2">
-                                {pred.match.homeTeam} <span className="text-muted-foreground font-normal">vs</span> {pred.match.awayTeam}
+                                {pred.match.homeTeam} <span className="text-muted-foreground font-normal">{tr.common.vs}</span> {pred.match.awayTeam}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                Pick: <span className="text-foreground font-semibold">{pred.outcome}</span>
+                                {tr.dashboard.pick}: <span className="text-foreground font-semibold">{pred.outcome}</span>
                                 <span className="mx-2 text-white/10">·</span>
                                 <span className="font-mono">{pred.odds}x</span>
                               </p>
@@ -240,7 +229,7 @@ export default function Dashboard() {
                               >
                                 {conf}%
                               </div>
-                              <div className="text-[10px] tracking-widest text-muted-foreground/60 uppercase">Conf.</div>
+                              <div className="text-[10px] tracking-widest text-muted-foreground/60 uppercase">{tr.dashboard.conf}</div>
                               <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary transition-colors mt-1" />
                             </div>
                           </div>
@@ -272,16 +261,16 @@ export default function Dashboard() {
             <div className="px-5 py-4" style={{ borderBottom: "1px solid rgba(245,193,64,0.1)" }}>
               <div className="flex items-center gap-2">
                 <Brain className="h-4 w-4" style={{ color: "hsl(43,96%,56%)" }} />
-                <span className="text-sm font-bold tracking-wide gradient-text-gold">AI REASONING ENGINE</span>
+                <span className="text-sm font-bold tracking-wide gradient-text-gold">{tr.dashboard.aiEngine.title}</span>
               </div>
             </div>
             <div className="px-5 py-4 space-y-3">
               {[
-                { label: "Model Version", value: "v4.2.1-beta" },
-                { label: "Confidence Threshold", value: "≥ 70%" },
-                { label: "Data Points (24h)", value: "1.2M+" },
-                { label: "Prediction Accuracy", value: summary ? `${summary.aiAccuracy.toFixed(1)}%` : "—" },
-                { label: "Status", value: "OPTIMAL" },
+                { label: tr.dashboard.aiEngine.modelVersion, value: "v4.2.1-beta" },
+                { label: tr.dashboard.aiEngine.confidenceThreshold, value: "≥ 70%" },
+                { label: tr.dashboard.aiEngine.dataPoints, value: "1.2M+" },
+                { label: tr.dashboard.aiEngine.predictionAccuracy, value: summary ? `${summary.aiAccuracy.toFixed(1)}%` : "—" },
+                { label: tr.dashboard.aiEngine.status, value: tr.dashboard.aiEngine.optimal },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">{row.label}</span>
@@ -289,9 +278,7 @@ export default function Dashboard() {
                 </div>
               ))}
               <div className="pt-3" style={{ borderTop: "1px solid rgba(245,193,64,0.1)" }}>
-                <p className="text-xs text-muted-foreground/70 leading-relaxed">
-                  Analyzes player statistics, team form, weather, historical matchups, and line movement in real-time.
-                </p>
+                <p className="text-xs text-muted-foreground/70 leading-relaxed">{tr.dashboard.aiEngine.description}</p>
               </div>
             </div>
           </motion.div>
@@ -303,37 +290,28 @@ export default function Dashboard() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45 }}
               className="rounded-2xl p-5 space-y-4"
-              style={{
-                background: "rgba(255,255,255,0.025)",
-                border: "1px solid rgba(255,255,255,0.06)",
-              }}
+              style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)" }}
             >
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-bold">Performance Snapshot</span>
+                <span className="text-sm font-bold">{tr.dashboard.performance.title}</span>
               </div>
               {[
-                { label: "Total Wagered", value: `$${summary.totalWagered.toFixed(0)}`, color: undefined },
-                { label: "Avg Bet Size", value: `$${summary.totalBets > 0 ? (summary.totalWagered / summary.totalBets).toFixed(2) : "0"}`, color: undefined },
-                { label: "ROI", value: `${summary.roi >= 0 ? "+" : ""}${summary.roi.toFixed(1)}%`, color: summary.roi >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)" },
-                { label: "Win/Loss Record", value: `${summary.wonBets}W — ${summary.lostBets}L`, color: undefined },
+                { label: tr.dashboard.performance.totalWagered, value: `$${summary.totalWagered.toFixed(0)}`, color: undefined },
+                { label: tr.dashboard.performance.avgBetSize, value: `$${summary.totalBets > 0 ? (summary.totalWagered / summary.totalBets).toFixed(2) : "0"}`, color: undefined },
+                { label: tr.dashboard.performance.roi, value: `${summary.roi >= 0 ? "+" : ""}${summary.roi.toFixed(1)}%`, color: summary.roi >= 0 ? "hsl(152,100%,50%)" : "hsl(0,84%,60%)" },
+                { label: tr.dashboard.performance.winLossRecord, value: `${summary.wonBets}W — ${summary.lostBets}L`, color: undefined },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between py-1.5"
                   style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
                   <span className="text-xs text-muted-foreground">{row.label}</span>
-                  <span className="text-xs font-mono font-bold" style={{ color: row.color ?? "hsl(210,40%,90%)" }}>
-                    {row.value}
-                  </span>
+                  <span className="text-xs font-mono font-bold" style={{ color: row.color ?? "hsl(210,40%,90%)" }}>{row.value}</span>
                 </div>
               ))}
               <Link href="/analytics"
                 className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl text-xs font-semibold transition-all duration-200"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  color: "hsl(215,20%,65%)",
-                }}>
-                Full Analytics <ArrowUpRight className="h-3 w-3" />
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "hsl(215,20%,65%)" }}>
+                {tr.dashboard.performance.fullAnalytics} <ArrowUpRight className="h-3 w-3" />
               </Link>
             </motion.div>
           )}

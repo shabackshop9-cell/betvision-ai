@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { Home, Zap, ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/i18n";
 
 export default function NotFound() {
   const [, navigate] = useLocation();
+  const { tr } = useLanguage();
 
   return (
     <div className="min-h-[80vh] flex flex-col items-center justify-center p-6 text-center">
@@ -13,7 +15,6 @@ export default function NotFound() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="max-w-lg w-full flex flex-col items-center gap-8"
       >
-        {/* Glowing 404 */}
         <div className="relative select-none" style={{ height: "120px", width: "240px" }}>
           <div
             className="absolute inset-0 flex items-center justify-center text-[120px] leading-none font-black tracking-tighter"
@@ -26,8 +27,6 @@ export default function NotFound() {
           >
             404
           </div>
-
-          {/* Floating icon in center */}
           <motion.div
             animate={{ y: [0, -6, 0] }}
             transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
@@ -46,31 +45,26 @@ export default function NotFound() {
           </motion.div>
         </div>
 
-        {/* Text */}
         <div className="space-y-3">
-          <h1 className="text-2xl font-bold tracking-tight">Signal Lost</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr.notFound.signalLost}</h1>
           <p className="text-muted-foreground leading-relaxed max-w-sm mx-auto text-sm">
-            The AI couldn't locate this page. It may have been moved, deleted, or the URL might be incorrect.
+            {tr.notFound.message}
           </p>
         </div>
 
-        {/* Info strip */}
         <div
           className="w-full rounded-2xl px-6 py-4 flex items-center justify-between gap-4"
-          style={{
-            background: "rgba(255,255,255,0.025)",
-            border: "1px solid rgba(255,255,255,0.06)",
-          }}
+          style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)" }}
         >
           {[
-            { label: "Error Code", value: "404" },
-            { label: "Status", value: "Not Found" },
-            { label: "AI Status", value: "ACTIVE" },
+            { label: tr.notFound.errorCode, value: "404" },
+            { label: tr.notFound.status, value: tr.notFound.notFound },
+            { label: tr.notFound.aiStatus, value: tr.notFound.active },
           ].map((item) => (
             <div key={item.label} className="text-center">
               <div
                 className="text-sm font-bold font-mono"
-                style={{ color: item.label === "AI Status" ? "hsl(152,100%,50%)" : "hsl(215,20%,65%)" }}
+                style={{ color: item.label === tr.notFound.aiStatus ? "hsl(152,100%,50%)" : "hsl(215,20%,65%)" }}
               >
                 {item.value}
               </div>
@@ -81,31 +75,22 @@ export default function NotFound() {
           ))}
         </div>
 
-        {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
           <button
             onClick={() => navigate("/")}
             className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold flex-1 transition-all"
-            style={{
-              background: "hsl(152,100%,50%)",
-              color: "hsl(222,47%,4%)",
-              boxShadow: "0 0 24px rgba(0,255,135,0.3)",
-            }}
+            style={{ background: "hsl(152,100%,50%)", color: "hsl(222,47%,4%)", boxShadow: "0 0 24px rgba(0,255,135,0.3)" }}
           >
             <Home className="h-4 w-4" />
-            Dashboard
+            {tr.notFound.dashboard}
           </button>
           <button
             onClick={() => window.history.back()}
             className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold flex-1 transition-all"
-            style={{
-              background: "rgba(255,255,255,0.05)",
-              color: "hsl(215,20%,65%)",
-              border: "1px solid rgba(255,255,255,0.08)",
-            }}
+            style={{ background: "rgba(255,255,255,0.05)", color: "hsl(215,20%,65%)", border: "1px solid rgba(255,255,255,0.08)" }}
           >
             <ArrowLeft className="h-4 w-4" />
-            Go Back
+            {tr.notFound.goBack}
           </button>
         </div>
       </motion.div>

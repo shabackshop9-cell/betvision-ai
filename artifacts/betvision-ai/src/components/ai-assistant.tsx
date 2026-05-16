@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, Bot, Sparkles, ChevronDown } from "lucide-react";
+import { useLanguage } from "@/i18n";
 
 interface Message {
   id: string;
@@ -9,39 +10,12 @@ interface Message {
   timestamp: Date;
 }
 
-const QUICK_ACTIONS = [
-  "Best picks today?",
-  "Explain value bets",
-  "My win rate analysis",
-  "Odds movement tips",
-];
-
-const AI_RESPONSES: Record<string, string> = {
-  default: "I'm your BetVision AI analyst. I can help you understand predictions, analyze your betting patterns, explain market odds, and identify value bets. What would you like to know?",
-  "best picks today?": "🔥 **Top picks right now:**\n\n1. **Bayern Munich Win** — 83% confidence, +8.3% edge\n2. **Boston Celtics Win** — 81% confidence, strong form\n3. **Man City Win** — 78% confidence, home advantage\n\nAll three show positive expected value. Bayern has the strongest edge based on current market pricing.",
-  "explain value bets": "💡 **Value Bets explained:**\n\nA value bet exists when our AI calculates a higher probability of winning than the bookmaker's implied odds suggest.\n\n**Formula:** Edge = AI Probability − Implied Probability\n\nFor example, if we give Bayern a 70% chance but Bet365 implies 60%, that's a **+10% edge** — strong value.\n\nAlways bet value, not favorites.",
-  "my win rate analysis": "📊 **Your Performance:**\n\n• Win Rate: **72.7%** — top 15% of analysts\n• AI Accuracy: **80.0%** — excellent model alignment\n• Current Streak: 🔥 **3 wins**\n• Best Streak: 4 wins\n\nYour football bets are outperforming. Consider increasing stake size on high-confidence football picks.",
-  "odds movement tips": "📈 **Reading Odds Movements:**\n\n• **Shortening odds** (e.g. 2.0 → 1.7): Sharp money backing this — follow the steam\n• **Drifting odds** (e.g. 1.7 → 2.0): Public money fading, consider the opposite\n• **Steam moves**: Rapid movement across 3+ books = coordinated sharp action\n\nPinnacle and Betfair set the sharpest lines — use them as benchmarks.",
-};
-
-function getBotResponse(input: string): string {
-  const lower = input.toLowerCase().trim();
-  for (const [key, response] of Object.entries(AI_RESPONSES)) {
-    if (key !== "default" && lower.includes(key)) return response;
-  }
-  if (lower.includes("streak") || lower.includes("win")) return AI_RESPONSES["my win rate analysis"];
-  if (lower.includes("value") || lower.includes("edge")) return AI_RESPONSES["explain value bets"];
-  if (lower.includes("odds") || lower.includes("movement") || lower.includes("line")) return AI_RESPONSES["odds movement tips"];
-  if (lower.includes("pick") || lower.includes("today") || lower.includes("best")) return AI_RESPONSES["best picks today?"];
-  return "Great question. Based on current market data and your betting history, I'd recommend focusing on high-confidence predictions (>75%) with positive value edges. Your football performance is particularly strong — Bayern-style home favorites in form have been your most profitable picks.";
-}
-
 function formatContent(content: string) {
   const lines = content.split("\n");
   return lines.map((line, i) => {
     const formatted = line
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/^• /, '');
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/^• /, "");
     const isBullet = line.startsWith("• ");
     return (
       <span key={i} className={isBullet ? "flex gap-2 items-start" : ""}>
@@ -54,32 +28,54 @@ function formatContent(content: string) {
 }
 
 export function AiAssistant() {
+  const { tr } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content: AI_RESPONSES.default,
-      timestamp: new Date(),
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setMessages([{
+      id: "welcome",
+      role: "assistant",
+      content: tr.assistant.responses.default,
+      timestamp: new Date(),
+    }]);
+  }, [tr]);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typing]);
+
+  const QUICK_ACTIONS = [
+    tr.assistant.quickActions.bestPicks,
+    tr.assistant.quickActions.valueBets,
+    tr.assistant.quickActions.winRate,
+    tr.assistant.quickActions.oddsTips,
+  ];
+
+  function getBotResponse(input: string): string {
+    const lower = input.toLowerCase().trim();
+    const r = tr.assistant.responses;
+    if (lower.includes("best") || lower.includes("pick") || lower.includes("today") || lower.includes("meilleur") || lower.includes("pronostic"))
+      return r.bestPicks;
+    if (lower.includes("value") || lower.includes("valeur") || lower.includes("edge") || lower.includes("avantage"))
+      return r.valueBets;
+    if (lower.includes("win rate") || lower.includes("streak") || lower.includes("taux") || lower.includes("série"))
+      return r.winRate;
+    if (lower.includes("odds") || lower.includes("movement") || lower.includes("line") || lower.includes("cote") || lower.includes("mouvement"))
+      return r.oddsTips;
+    return r.fallback;
+  }
 
   function sendMessage(text?: string) {
     const content = (text ?? input).trim();
     if (!content) return;
     setInput("");
-
     const userMsg: Message = { id: Date.now().toString(), role: "user", content, timestamp: new Date() };
     setMessages((prev) => [...prev, userMsg]);
     setTyping(true);
-
     setTimeout(() => {
       const response = getBotResponse(content);
       setTyping(false);
@@ -126,12 +122,12 @@ export function AiAssistant() {
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold">BetVision AI</span>
+                  <span className="text-sm font-bold">{tr.assistant.title}</span>
                   <Sparkles className="h-3 w-3" style={{ color: "hsl(43,96%,56%)" }} />
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary live-pulse" />
-                  <span className="text-[10px] text-muted-foreground">AI Analyst · Always on</span>
+                  <span className="text-[10px] text-muted-foreground">{tr.assistant.status}</span>
                 </div>
               </div>
               <button onClick={() => setOpen(false)}
@@ -212,13 +208,9 @@ export function AiAssistant() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                  placeholder="Ask AI analyst..."
+                  placeholder={tr.assistant.placeholder}
                   className="flex-1 px-3 py-2.5 rounded-xl text-xs focus:outline-none transition-all"
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    color: "hsl(210,40%,96%)",
-                  }}
+                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "hsl(210,40%,96%)" }}
                   onFocus={(e) => { e.target.style.borderColor = "rgba(124,58,237,0.4)"; e.target.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.08)"; }}
                   onBlur={(e) => { e.target.style.borderColor = "rgba(255,255,255,0.08)"; e.target.style.boxShadow = "none"; }}
                 />
@@ -245,9 +237,7 @@ export function AiAssistant() {
         onClick={() => setOpen((v) => !v)}
         className="h-12 w-12 rounded-2xl flex items-center justify-center relative"
         style={{
-          background: open
-            ? "rgba(255,255,255,0.08)"
-            : "linear-gradient(135deg, hsl(258,88%,60%), hsl(152,100%,40%))",
+          background: open ? "rgba(255,255,255,0.08)" : "linear-gradient(135deg, hsl(258,88%,60%), hsl(152,100%,40%))",
           boxShadow: open ? "none" : "0 8px 32px rgba(124,58,237,0.4), 0 0 60px rgba(124,58,237,0.2)",
           border: "1px solid rgba(255,255,255,0.1)",
         }}

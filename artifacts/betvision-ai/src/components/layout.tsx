@@ -20,19 +20,13 @@ import { NotificationDrawer } from "./notification-drawer";
 import { FloatingActivity } from "./floating-activity";
 import { AiAssistant } from "./ai-assistant";
 import { UserMenu } from "./user-menu";
+import { LanguageSwitcher } from "./language-switcher";
 import { useNotifications } from "@/contexts/notifications";
+import { useLanguage } from "@/i18n";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
-
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, desc: "Overview & stats" },
-  { href: "/predictions", label: "Predictions", icon: Target, desc: "AI signals" },
-  { href: "/bets", label: "Bet Tracker", icon: BookOpen, desc: "Your wagers" },
-  { href: "/analytics", label: "Analytics", icon: BarChart3, desc: "Performance" },
-  { href: "/settings", label: "Settings", icon: Settings, desc: "Preferences" },
-];
 
 function NotificationBell() {
   const { unreadCount, setDrawerOpen, drawerOpen, notifications } = useNotifications();
@@ -71,9 +65,7 @@ function NotificationBell() {
             className="absolute -top-1 -right-1 min-w-[16px] h-4 rounded-full flex items-center justify-center px-1"
             style={{
               background: hasUrgent ? "hsl(0,84%,55%)" : "hsl(152,100%,40%)",
-              boxShadow: hasUrgent
-                ? "0 0 8px rgba(255,60,60,0.6)"
-                : "0 0 8px rgba(0,255,135,0.6)",
+              boxShadow: hasUrgent ? "0 0 8px rgba(255,60,60,0.6)" : "0 0 8px rgba(0,255,135,0.6)",
               fontSize: "9px",
               fontWeight: 800,
               color: "white",
@@ -97,6 +89,15 @@ function NotificationBell() {
 }
 
 function SidebarNav({ location, onClose }: { location: string; onClose?: () => void }) {
+  const { tr } = useLanguage();
+  const navItems = [
+    { href: "/", label: tr.nav.dashboard, icon: LayoutDashboard, desc: tr.nav.dashboardDesc },
+    { href: "/predictions", label: tr.nav.predictions, icon: Target, desc: tr.nav.predictionsDesc },
+    { href: "/bets", label: tr.nav.betTracker, icon: BookOpen, desc: tr.nav.betTrackerDesc },
+    { href: "/analytics", label: tr.nav.analytics, icon: BarChart3, desc: tr.nav.analyticsDesc },
+    { href: "/settings", label: tr.nav.settings, icon: Settings, desc: tr.nav.settingsDesc },
+  ];
+
   return (
     <nav className="flex-1 py-4 px-2 flex flex-col gap-0.5">
       {navItems.map((item) => {
@@ -161,6 +162,11 @@ function SidebarNav({ location, onClose }: { location: string; onClose?: () => v
 export function Layout({ children }: LayoutProps) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { tr, language } = useLanguage();
+
+  const dateStr = new Date().toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", {
+    weekday: "short", day: "numeric", month: "short",
+  });
 
   return (
     <div className="flex min-h-screen bg-background text-foreground dark selection:bg-primary/30">
@@ -181,12 +187,8 @@ export function Layout({ children }: LayoutProps) {
               <Zap className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <div className="text-sm font-bold tracking-tight text-foreground leading-none">
-                BETVISION
-              </div>
-              <div className="text-[10px] font-semibold tracking-[0.2em] text-primary leading-none mt-0.5">
-                AI
-              </div>
+              <div className="text-sm font-bold tracking-tight text-foreground leading-none">BETVISION</div>
+              <div className="text-[10px] font-semibold tracking-[0.2em] text-primary leading-none mt-0.5">AI</div>
             </div>
           </Link>
         </div>
@@ -195,7 +197,6 @@ export function Layout({ children }: LayoutProps) {
 
         {/* Bottom section */}
         <div className="p-3 space-y-2" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-          {/* VIP Status */}
           <div
             className="rounded-xl px-3 py-2.5"
             style={{
@@ -206,26 +207,25 @@ export function Layout({ children }: LayoutProps) {
             <div className="flex items-center gap-2 mb-1">
               <Shield className="h-3.5 w-3.5" style={{ color: "hsl(43,96%,56%)" }} />
               <span className="text-xs font-bold tracking-wide" style={{ color: "hsl(43,96%,56%)" }}>
-                VIP ANALYST
+                {tr.sidebar.vipAnalyst}
               </span>
             </div>
             <div className="text-[11px] text-muted-foreground/70 leading-snug">
-              Full market access · All sports
+              {tr.sidebar.fullMarketAccess}
             </div>
           </div>
 
-          {/* System Status */}
           <div
             className="rounded-xl px-3 py-2 flex items-center justify-between"
             style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}
           >
             <div>
               <div className="text-[10px] text-muted-foreground/60 uppercase tracking-widest mb-0.5">
-                AI Engine
+                {tr.sidebar.aiEngine}
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary live-pulse inline-block" />
-                <span className="text-xs font-semibold text-foreground/80">LIVE</span>
+                <span className="text-xs font-semibold text-foreground/80">{tr.sidebar.live}</span>
               </div>
             </div>
             <TrendingUp className="h-4 w-4 text-primary/60" />
@@ -256,10 +256,7 @@ export function Layout({ children }: LayoutProps) {
                 <div className="flex items-center gap-2.5">
                   <div
                     className="h-8 w-8 rounded-lg flex items-center justify-center"
-                    style={{
-                      background: "linear-gradient(135deg, rgba(0,255,135,0.25), rgba(0,255,135,0.1))",
-                      boxShadow: "0 0 16px rgba(0,255,135,0.25)",
-                    }}
+                    style={{ background: "linear-gradient(135deg, rgba(0,255,135,0.25), rgba(0,255,135,0.1))", boxShadow: "0 0 16px rgba(0,255,135,0.25)" }}
                   >
                     <Zap className="h-4 w-4 text-primary" />
                   </div>
@@ -273,6 +270,9 @@ export function Layout({ children }: LayoutProps) {
                 </button>
               </div>
               <SidebarNav location={location} onClose={() => setMobileOpen(false)} />
+              <div className="p-3" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                <LanguageSwitcher />
+              </div>
             </motion.aside>
           </>
         )}
@@ -302,12 +302,15 @@ export function Layout({ children }: LayoutProps) {
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs"
               style={{ background: "rgba(0,255,135,0.06)", border: "1px solid rgba(0,255,135,0.15)" }}>
               <span className="h-1.5 w-1.5 rounded-full bg-primary live-pulse inline-block" />
-              <span className="text-primary font-semibold tracking-wide">LIVE DATA</span>
+              <span className="text-primary font-semibold tracking-wide">{tr.header.liveData}</span>
             </div>
 
             {/* Date */}
-            <div className="text-xs text-muted-foreground font-mono hidden md:block">
-              {new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+            <div className="text-xs text-muted-foreground font-mono hidden md:block">{dateStr}</div>
+
+            {/* Language switcher */}
+            <div className="hidden md:block">
+              <LanguageSwitcher />
             </div>
 
             {/* Notification Bell */}
@@ -318,16 +321,13 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </header>
 
-        {/* Live Ticker */}
         <LiveTicker />
 
-        {/* Page content */}
         <div className="flex-1 p-4 md:p-6 lg:p-8 w-full max-w-7xl mx-auto">
           {children}
         </div>
       </main>
 
-      {/* Global overlays */}
       <NotificationDrawer />
       <FloatingActivity />
       <AiAssistant />

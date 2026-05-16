@@ -2,16 +2,12 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Settings, LogOut, Star, TrendingUp, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
-
-const STATS = [
-  { label: "Win Rate", value: "72.7%" },
-  { label: "Total Profit", value: "+$919" },
-  { label: "AI Accuracy", value: "80.0%" },
-];
+import { useLanguage } from "@/i18n";
 
 export function UserMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { tr } = useLanguage();
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -20,6 +16,12 @@ export function UserMenu() {
     if (open) document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
+
+  const STATS = [
+    { label: tr.userMenu.winRate, value: "72.7%" },
+    { label: tr.userMenu.totalProfit, value: "+$919" },
+    { label: tr.userMenu.aiAccuracy, value: "80.0%" },
+  ];
 
   return (
     <div ref={ref} className="relative">
@@ -39,7 +41,7 @@ export function UserMenu() {
         >
           <User className="h-3.5 w-3.5 text-primary" />
         </div>
-        <span className="text-xs font-semibold text-foreground/80 hidden sm:block">Analyst</span>
+        <span className="text-xs font-semibold text-foreground/80 hidden sm:block">{tr.userMenu.analyst}</span>
         <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform hidden sm:block ${open ? "rotate-180" : ""}`} />
       </motion.button>
 
@@ -57,7 +59,6 @@ export function UserMenu() {
               boxShadow: "0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,255,135,0.04)",
             }}
           >
-            {/* Profile header */}
             <div
               className="px-4 py-4"
               style={{
@@ -73,7 +74,7 @@ export function UserMenu() {
                   🎯
                 </div>
                 <div>
-                  <div className="text-sm font-bold">Pro Analyst</div>
+                  <div className="text-sm font-bold">{tr.userMenu.vipAnalyst}</div>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span
                       className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
@@ -86,7 +87,6 @@ export function UserMenu() {
                 </div>
               </div>
 
-              {/* Mini stats */}
               <div className="grid grid-cols-3 gap-2">
                 {STATS.map((s) => (
                   <div key={s.label} className="text-center rounded-lg py-1.5"
@@ -98,12 +98,11 @@ export function UserMenu() {
               </div>
             </div>
 
-            {/* Menu items */}
             <div className="p-2">
               {[
-                { icon: TrendingUp, label: "My Analytics", href: "/analytics", color: "hsl(152,100%,50%)" },
-                { icon: Star, label: "Favorites", href: "/predictions", color: "hsl(43,96%,56%)" },
-                { icon: Settings, label: "Settings", href: "/settings", color: "hsl(215,20%,60%)" },
+                { icon: TrendingUp, label: tr.userMenu.myAnalytics, href: "/analytics", color: "hsl(152,100%,50%)" },
+                { icon: Star, label: tr.userMenu.favorites, href: "/predictions", color: "hsl(43,96%,56%)" },
+                { icon: Settings, label: tr.userMenu.settings, href: "/settings", color: "hsl(215,20%,60%)" },
               ].map((item) => (
                 <Link
                   key={item.label}
@@ -128,7 +127,7 @@ export function UserMenu() {
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
               >
                 <LogOut className="h-4 w-4 text-muted-foreground/50" />
-                <span className="text-sm font-medium">Sign Out</span>
+                <span className="text-sm font-medium">{tr.userMenu.signOut}</span>
               </button>
             </div>
           </motion.div>

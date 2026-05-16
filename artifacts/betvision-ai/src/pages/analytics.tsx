@@ -1,20 +1,17 @@
 import {
-  useGetDashboardSummary,
-  getGetDashboardSummaryQueryKey,
-  useGetPerformanceByMonth,
-  getGetPerformanceByMonthQueryKey,
-  useGetSportBreakdown,
-  getGetSportBreakdownQueryKey,
+  useGetDashboardSummary, getGetDashboardSummaryQueryKey,
+  useGetPerformanceByMonth, getGetPerformanceByMonthQueryKey,
+  useGetSportBreakdown, getGetSportBreakdownQueryKey,
 } from "@workspace/api-client-react";
 import { PnlCalendar } from "@/components/pnl-calendar";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/i18n";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, BarChart, Bar, Cell,
 } from "recharts";
 
 const NEON = "hsl(152,100%,50%)";
-const NEON_RGB = "0,255,135";
 const PURPLE = "hsl(258,88%,66%)";
 const GOLD = "hsl(43,96%,56%)";
 const RED = "hsl(0,84%,60%)";
@@ -22,14 +19,8 @@ const MUTED = "hsl(215,20%,40%)";
 
 function GlassCard({ children, className = "", style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <div
-      className={`rounded-2xl overflow-hidden ${className}`}
-      style={{
-        background: "rgba(255,255,255,0.025)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        ...style,
-      }}
-    >
+    <div className={`rounded-2xl overflow-hidden ${className}`}
+      style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.07)", ...style }}>
       {children}
     </div>
   );
@@ -85,6 +76,7 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 export default function Analytics() {
+  const { tr } = useLanguage();
   const { data: summary, isLoading: loadingSummary } = useGetDashboardSummary({
     query: { queryKey: getGetDashboardSummaryQueryKey() },
   });
@@ -99,14 +91,13 @@ export default function Analytics() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-center gap-2 mb-1">
           <div className="h-1 w-5 rounded-full bg-primary" style={{ boxShadow: "0 0 8px rgba(0,255,135,0.8)" }} />
-          <span className="text-xs font-semibold tracking-widest uppercase text-primary">Analytics</span>
+          <span className="text-xs font-semibold tracking-widest uppercase text-primary">{tr.analytics.label}</span>
         </div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Performance Hub</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Deep analytics across all your tracked bets and predictions.</p>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{tr.analytics.performanceHub}</h1>
+        <p className="text-muted-foreground mt-1 text-sm">{tr.analytics.subtitle}</p>
       </motion.div>
 
       {/* Stats Grid */}
@@ -116,22 +107,22 @@ export default function Analytics() {
         </div>
       ) : summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard label="Total Profit" value={`$${summary.totalProfit.toFixed(2)}`}
-            sub={`Wagered: $${summary.totalWagered.toFixed(0)}`}
+          <StatCard label={tr.analytics.totalProfit} value={`$${summary.totalProfit.toFixed(2)}`}
+            sub={`${tr.analytics.wagered} $${summary.totalWagered.toFixed(0)}`}
             color={summary.totalProfit >= 0 ? NEON : RED} delay={0} />
-          <StatCard label="ROI" value={`${summary.roi.toFixed(1)}%`}
+          <StatCard label={tr.analytics.roi} value={`${summary.roi.toFixed(1)}%`}
             color={summary.roi >= 0 ? NEON : RED} delay={0.05} />
-          <StatCard label="Win Rate" value={`${summary.winRate.toFixed(1)}%`}
+          <StatCard label={tr.analytics.winRate} value={`${summary.winRate.toFixed(1)}%`}
             sub={`${summary.wonBets}W / ${summary.lostBets}L`}
             color={GOLD} delay={0.1} />
-          <StatCard label="AI Accuracy" value={`${summary.aiAccuracy.toFixed(1)}%`}
+          <StatCard label={tr.analytics.aiAccuracy} value={`${summary.aiAccuracy.toFixed(1)}%`}
             color={PURPLE} delay={0.15} />
-          <StatCard label="Total Bets" value={`${summary.totalBets}`}
-            sub={`${summary.pendingBets} pending`} delay={0.2} />
-          <StatCard label="Current Streak" value={`${summary.currentStreak > 0 ? "+" : ""}${summary.currentStreak}`}
+          <StatCard label={tr.analytics.totalBets} value={`${summary.totalBets}`}
+            sub={`${summary.pendingBets} ${tr.analytics.pending}`} delay={0.2} />
+          <StatCard label={tr.analytics.currentStreak} value={`${summary.currentStreak > 0 ? "+" : ""}${summary.currentStreak}`}
             color={summary.currentStreak > 0 ? NEON : summary.currentStreak < 0 ? RED : undefined} delay={0.25} />
-          <StatCard label="Best Streak" value={`+${summary.bestStreak}`} color={NEON} delay={0.3} />
-          <StatCard label="Avg Bet Size"
+          <StatCard label={tr.analytics.bestStreak} value={`+${summary.bestStreak}`} color={NEON} delay={0.3} />
+          <StatCard label={tr.analytics.avgBetSize}
             value={`$${summary.totalBets > 0 ? (summary.totalWagered / summary.totalBets).toFixed(2) : "0"}`}
             delay={0.35} />
         </div>
@@ -141,13 +132,13 @@ export default function Analytics() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
         <GlassCard>
           <CardHeader>
-            <h3 className="font-bold text-sm">Monthly Profit</h3>
+            <h3 className="font-bold text-sm">{tr.analytics.monthlyProfit}</h3>
           </CardHeader>
           <div className="p-6">
             {loadingPerf ? (
               <div className="h-52 rounded-xl skeleton-shimmer" />
             ) : chartData.length === 0 ? (
-              <div className="flex items-center justify-center h-52 text-muted-foreground text-sm">No data yet</div>
+              <div className="flex items-center justify-center h-52 text-muted-foreground text-sm">{tr.analytics.noData}</div>
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -162,8 +153,7 @@ export default function Analytics() {
                   <YAxis tick={{ fill: MUTED, fontSize: 11, fontFamily: "monospace" }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
                   <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.08)", strokeWidth: 1 }} />
                   <Area type="monotone" dataKey="profit" stroke={NEON} strokeWidth={2.5}
-                    fill="url(#profitGrad)"
-                    dot={false}
+                    fill="url(#profitGrad)" dot={false}
                     activeDot={{ r: 5, fill: NEON, strokeWidth: 0, filter: `drop-shadow(0 0 6px ${NEON})` }} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -182,13 +172,13 @@ export default function Analytics() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <GlassCard className="h-full">
             <CardHeader>
-              <h3 className="font-bold text-sm">Wins & Losses by Month</h3>
+              <h3 className="font-bold text-sm">{tr.analytics.winsLosses}</h3>
             </CardHeader>
             <div className="p-6">
               {loadingPerf ? (
                 <div className="h-44 rounded-xl skeleton-shimmer" />
               ) : chartData.length === 0 ? (
-                <div className="flex items-center justify-center h-44 text-muted-foreground text-sm">No data yet</div>
+                <div className="flex items-center justify-center h-44 text-muted-foreground text-sm">{tr.analytics.noData}</div>
               ) : (
                 <ResponsiveContainer width="100%" height={190}>
                   <BarChart data={chartData} margin={{ top: 0, right: 10, left: 0, bottom: 0 }} barGap={2}>
@@ -208,11 +198,11 @@ export default function Analytics() {
               <div className="flex items-center gap-4 mt-2 justify-end">
                 <div className="flex items-center gap-1.5">
                   <div className="h-2.5 w-2.5 rounded-sm" style={{ background: NEON }} />
-                  <span className="text-xs text-muted-foreground">Wins</span>
+                  <span className="text-xs text-muted-foreground">{tr.analytics.wins}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <div className="h-2.5 w-2.5 rounded-sm" style={{ background: RED }} />
-                  <span className="text-xs text-muted-foreground">Losses</span>
+                  <span className="text-xs text-muted-foreground">{tr.analytics.losses}</span>
                 </div>
               </div>
             </div>
@@ -222,19 +212,19 @@ export default function Analytics() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
           <GlassCard className="h-full">
             <CardHeader>
-              <h3 className="font-bold text-sm">Sport Breakdown</h3>
+              <h3 className="font-bold text-sm">{tr.analytics.sportBreakdown}</h3>
             </CardHeader>
             <div className="p-4">
               {loadingSport ? (
                 <div className="h-44 rounded-xl skeleton-shimmer" />
               ) : !sportBreakdown || sportBreakdown.length === 0 ? (
-                <div className="flex items-center justify-center h-44 text-muted-foreground text-sm">No data yet</div>
+                <div className="flex items-center justify-center h-44 text-muted-foreground text-sm">{tr.analytics.noData}</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-[10px] text-muted-foreground/60 uppercase tracking-widest"
                       style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                      {["Sport", "Bets", "Win%", "Profit", "AI%"].map((h, i) => (
+                      {[tr.analytics.sport, tr.analytics.bets, tr.analytics.winPct, tr.analytics.profit, tr.analytics.aiPct].map((h, i) => (
                         <th key={h} className={`py-3 font-semibold ${i === 0 ? "text-left" : "text-right"}`}>{h}</th>
                       ))}
                     </tr>
@@ -257,9 +247,7 @@ export default function Analytics() {
                         </td>
                         <td className="text-right font-mono py-3.5 text-muted-foreground">{s.bets}</td>
                         <td className="text-right font-mono py-3.5">
-                          <span className="font-bold" style={{ color: s.winRate >= 50 ? NEON : RED }}>
-                            {s.winRate.toFixed(1)}%
-                          </span>
+                          <span className="font-bold" style={{ color: s.winRate >= 50 ? NEON : RED }}>{s.winRate.toFixed(1)}%</span>
                         </td>
                         <td className="text-right font-mono py-3.5">
                           <span className="font-bold" style={{ color: s.profit >= 0 ? NEON : RED }}>

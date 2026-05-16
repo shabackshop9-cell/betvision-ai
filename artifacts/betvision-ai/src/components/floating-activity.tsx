@@ -2,10 +2,13 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Activity, ChevronDown, ChevronUp } from "lucide-react";
 import { useNotifications, NOTIFICATION_CONFIGS } from "@/contexts/notifications";
+import { useLanguage } from "@/i18n";
 import { formatDistanceToNow } from "date-fns";
+import { fr as frLocale } from "date-fns/locale/fr";
 
 export function FloatingActivity() {
   const { notifications } = useNotifications();
+  const { tr, language } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   const recent = notifications.slice(0, 5);
@@ -28,14 +31,13 @@ export function FloatingActivity() {
               boxShadow: "0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,255,135,0.04)",
             }}
           >
-            {/* Header */}
             <div
               className="px-4 py-3 flex items-center justify-between"
               style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
             >
               <div className="flex items-center gap-2">
                 <div className="h-1.5 w-1.5 rounded-full bg-primary live-pulse" />
-                <span className="text-xs font-bold tracking-wide text-foreground/80">LIVE ACTIVITY</span>
+                <span className="text-xs font-bold tracking-wide text-foreground/80">{tr.activity.liveActivity}</span>
               </div>
               <button
                 onClick={() => setExpanded(false)}
@@ -45,7 +47,6 @@ export function FloatingActivity() {
               </button>
             </div>
 
-            {/* Events */}
             <div className="p-3 space-y-2">
               <AnimatePresence mode="popLayout">
                 {recent.map((n, i) => {
@@ -67,7 +68,10 @@ export function FloatingActivity() {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold leading-snug truncate">{n.title}</p>
                         <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-                          {formatDistanceToNow(n.timestamp, { addSuffix: true })}
+                          {formatDistanceToNow(n.timestamp, {
+                            addSuffix: true,
+                            locale: language === "fr" ? frLocale : undefined,
+                          })}
                         </p>
                       </div>
                       {!n.read && (
@@ -81,7 +85,7 @@ export function FloatingActivity() {
                 })}
               </AnimatePresence>
               {recent.length === 0 && (
-                <p className="text-xs text-muted-foreground text-center py-3">No activity yet</p>
+                <p className="text-xs text-muted-foreground text-center py-3">{tr.activity.noActivity}</p>
               )}
             </div>
           </motion.div>
@@ -103,7 +107,7 @@ export function FloatingActivity() {
             }}
           >
             <Activity className="h-4 w-4 text-primary" />
-            <span className="text-xs font-bold text-foreground/70">Live</span>
+            <span className="text-xs font-bold text-foreground/70">{tr.activity.live}</span>
             {recent.some((n) => !n.read) && (
               <div className="h-1.5 w-1.5 rounded-full bg-primary live-pulse" />
             )}

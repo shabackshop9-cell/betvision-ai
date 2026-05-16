@@ -1,15 +1,22 @@
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Bell, BellOff, Check, CheckCheck, Trash2, Volume2, VolumeX } from "lucide-react";
+import { X, Bell, BellOff, CheckCheck, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useNotifications, NOTIFICATION_CONFIGS, type Notification } from "@/contexts/notifications";
+import { useLanguage } from "@/i18n";
 import { formatDistanceToNow } from "date-fns";
+import { fr as frLocale } from "date-fns/locale/fr";
 
-function NotificationItem({ n, onRead, onDismiss }: {
+function NotificationItem({ n, onRead, onDismiss, language }: {
   n: Notification;
   onRead: (id: string) => void;
   onDismiss: (id: string) => void;
+  language: string;
 }) {
   const cfg = NOTIFICATION_CONFIGS[n.type];
-  const timeAgo = formatDistanceToNow(n.timestamp, { addSuffix: true });
+  const timeAgo = formatDistanceToNow(n.timestamp, {
+    addSuffix: true,
+    locale: language === "fr" ? frLocale : undefined,
+  });
 
   return (
     <motion.div
@@ -25,27 +32,18 @@ function NotificationItem({ n, onRead, onDismiss }: {
         className="rounded-2xl p-4 transition-all duration-200"
         style={{
           background: n.read ? "rgba(255,255,255,0.02)" : "rgba(255,255,255,0.04)",
-          border: n.read
-            ? "1px solid rgba(255,255,255,0.05)"
-            : `1px solid ${cfg.color}22`,
+          border: n.read ? "1px solid rgba(255,255,255,0.05)" : `1px solid ${cfg.color}22`,
           boxShadow: n.read ? "none" : `0 0 20px ${cfg.color}10`,
         }}
       >
-        {/* Unread indicator */}
         {!n.read && (
-          <div
-            className="absolute top-3 right-3 h-2 w-2 rounded-full live-pulse"
-            style={{ background: cfg.color, boxShadow: `0 0 6px ${cfg.color}` }}
-          />
+          <div className="absolute top-3 right-3 h-2 w-2 rounded-full live-pulse"
+            style={{ background: cfg.color, boxShadow: `0 0 6px ${cfg.color}` }} />
         )}
-
         {n.urgent && !n.read && (
-          <div
-            className="absolute top-0 left-0 right-0 h-px rounded-t-2xl"
-            style={{ background: `linear-gradient(90deg, transparent, ${cfg.color}80, transparent)` }}
-          />
+          <div className="absolute top-0 left-0 right-0 h-px rounded-t-2xl"
+            style={{ background: `linear-gradient(90deg, transparent, ${cfg.color}80, transparent)` }} />
         )}
-
         <div className="flex items-start gap-3 pr-4">
           <div
             className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 text-lg"
@@ -55,17 +53,12 @@ function NotificationItem({ n, onRead, onDismiss }: {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <span
-                className="text-[10px] font-bold tracking-widest uppercase"
-                style={{ color: cfg.color }}
-              >
+              <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: cfg.color }}>
                 {cfg.label}
               </span>
               {n.urgent && (
-                <span
-                  className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
-                  style={{ background: `${cfg.color}18`, color: cfg.color }}
-                >
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ background: `${cfg.color}18`, color: cfg.color }}>
                   URGENT
                 </span>
               )}
@@ -75,8 +68,6 @@ function NotificationItem({ n, onRead, onDismiss }: {
             <p className="text-[10px] text-muted-foreground/50 mt-1.5">{timeAgo}</p>
           </div>
         </div>
-
-        {/* Dismiss button */}
         <button
           className="absolute top-2 right-2 h-6 w-6 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
           style={{ background: "rgba(255,255,255,0.08)" }}
@@ -89,23 +80,23 @@ function NotificationItem({ n, onRead, onDismiss }: {
   );
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  all: "All",
-  ai_alert: "AI",
-  vip_signal: "VIP",
-  match_start: "Matches",
-  odds_movement: "Odds",
-  streak_milestone: "Streaks",
-};
-
 export function NotificationDrawer() {
   const {
     notifications, unreadCount, soundEnabled, drawerOpen,
     setSoundEnabled, setDrawerOpen, markRead, markAllRead, dismiss, clearAll,
   } = useNotifications();
+  const { tr, language } = useLanguage();
+
+  const TYPE_LABELS: Record<string, string> = {
+    all: tr.notifications.types.all,
+    ai_alert: tr.notifications.types.ai,
+    vip_signal: tr.notifications.types.vip,
+    match_start: tr.notifications.types.matches,
+    odds_movement: tr.notifications.types.odds,
+    streak_milestone: tr.notifications.types.streaks,
+  };
 
   const [filter, setFilter] = useState<string>("all");
-
   const filtered = filter === "all" ? notifications : notifications.filter((n) => n.type === filter);
   const urgentCount = notifications.filter((n) => n.urgent && !n.read).length;
 
@@ -113,7 +104,6 @@ export function NotificationDrawer() {
     <AnimatePresence>
       {drawerOpen && (
         <>
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -123,7 +113,6 @@ export function NotificationDrawer() {
             onClick={() => setDrawerOpen(false)}
           />
 
-          {/* Drawer */}
           <motion.div
             initial={{ x: "100%", opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -147,9 +136,9 @@ export function NotificationDrawer() {
                     <Bell className="h-4 w-4 text-primary" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base leading-none">Notification Center</h2>
+                    <h2 className="font-bold text-base leading-none">{tr.notifications.center}</h2>
                     {unreadCount > 0 && (
-                      <p className="text-xs text-muted-foreground mt-0.5">{unreadCount} unread</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{unreadCount} {tr.notifications.unread}</p>
                     )}
                   </div>
                   {urgentCount > 0 && (
@@ -159,7 +148,7 @@ export function NotificationDrawer() {
                       className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                       style={{ background: "rgba(255,60,60,0.2)", color: "hsl(0,84%,60%)", border: "1px solid rgba(255,60,60,0.3)" }}
                     >
-                      {urgentCount} URGENT
+                      {urgentCount} {tr.notifications.urgent}
                     </motion.span>
                   )}
                 </div>
@@ -171,21 +160,20 @@ export function NotificationDrawer() {
                 </button>
               </div>
 
-              {/* Actions row */}
               <div className="flex items-center gap-2">
                 <button
                   onClick={markAllRead}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
                   style={{ background: "rgba(255,255,255,0.05)", color: "hsl(215,20%,55%)" }}
                 >
-                  <CheckCheck className="h-3 w-3" /> Mark all read
+                  <CheckCheck className="h-3 w-3" /> {tr.notifications.markAllRead}
                 </button>
                 <button
                   onClick={clearAll}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
                   style={{ background: "rgba(255,255,255,0.05)", color: "hsl(215,20%,55%)" }}
                 >
-                  <Trash2 className="h-3 w-3" /> Clear all
+                  <Trash2 className="h-3 w-3" /> {tr.notifications.clearAll}
                 </button>
                 <button
                   onClick={() => setSoundEnabled(!soundEnabled)}
@@ -197,7 +185,7 @@ export function NotificationDrawer() {
                   }}
                 >
                   {soundEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
-                  {soundEnabled ? "Sound On" : "Sound Off"}
+                  {soundEnabled ? tr.notifications.soundOn : tr.notifications.soundOff}
                 </button>
               </div>
             </div>
@@ -243,11 +231,11 @@ export function NotificationDrawer() {
                     className="flex flex-col items-center justify-center py-16 text-center"
                   >
                     <BellOff className="h-10 w-10 text-muted-foreground/30 mb-3" />
-                    <p className="text-sm text-muted-foreground">No notifications</p>
+                    <p className="text-sm text-muted-foreground">{tr.notifications.noNotifications}</p>
                   </motion.div>
                 ) : (
                   filtered.map((n) => (
-                    <NotificationItem key={n.id} n={n} onRead={markRead} onDismiss={dismiss} />
+                    <NotificationItem key={n.id} n={n} onRead={markRead} onDismiss={dismiss} language={language} />
                   ))
                 )}
               </AnimatePresence>
@@ -256,9 +244,7 @@ export function NotificationDrawer() {
             {/* Footer */}
             <div className="px-5 py-3 shrink-0 text-center"
               style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-              <p className="text-[10px] text-muted-foreground/40">
-                BetVision AI · Notifications auto-refresh every 45s
-              </p>
+              <p className="text-[10px] text-muted-foreground/40">{tr.notifications.autoRefresh}</p>
             </div>
           </motion.div>
         </>
@@ -266,6 +252,3 @@ export function NotificationDrawer() {
     </AnimatePresence>
   );
 }
-
-// Missing import
-import { useState } from "react";

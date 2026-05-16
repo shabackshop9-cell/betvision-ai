@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import { NotificationProvider } from "@/contexts/notifications";
 import { FavoritesProvider } from "@/contexts/favorites";
+import { LanguageProvider } from "@/i18n";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { PageLoader } from "@/components/page-loader";
 
@@ -52,28 +53,30 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <NotificationProvider>
-        <FavoritesProvider>
-          <TooltipProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <Toaster
-              position="top-right"
-              gap={8}
-              toastOptions={{
-                style: {
-                  fontFamily: "Inter, sans-serif",
-                  borderRadius: "16px",
-                  fontSize: "13px",
-                },
-              }}
-            />
-          </TooltipProvider>
-        </FavoritesProvider>
-      </NotificationProvider>
-    </QueryClientProvider>
+    <LanguageProvider>
+      <QueryClientProvider client={queryClient}>
+        <NotificationProvider>
+          <FavoritesProvider>
+            <TooltipProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Router />
+              </WouterRouter>
+              <Toaster
+                position="top-right"
+                gap={8}
+                toastOptions={{
+                  style: {
+                    fontFamily: "Inter, sans-serif",
+                    borderRadius: "16px",
+                    fontSize: "13px",
+                  },
+                }}
+              />
+            </TooltipProvider>
+          </FavoritesProvider>
+        </NotificationProvider>
+      </QueryClientProvider>
+    </LanguageProvider>
   );
 }
 
