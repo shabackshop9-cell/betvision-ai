@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+
+# Block API routes from crawlers
+Disallow: /api/
+
+Sitemap: https://betvision.ai/sitemap.xml

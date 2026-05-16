@@ -26,6 +26,8 @@ if (!basePath) {
   );
 }
 
+const isProd = process.env.NODE_ENV === "production";
+
 export default defineConfig({
   base: basePath,
   plugins: [
@@ -57,6 +59,31 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    target: "es2020",
+    cssCodeSplit: true,
+    sourcemap: !isProd,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+          "vendor-query": ["@tanstack/react-query"],
+          "vendor-motion": ["framer-motion"],
+          "vendor-charts": ["recharts"],
+          "vendor-router": ["wouter"],
+          "vendor-ui": [
+            "@radix-ui/react-dropdown-menu",
+            "@radix-ui/react-dialog",
+            "@radix-ui/react-tooltip",
+            "@radix-ui/react-select",
+          ],
+        },
+        chunkFileNames: isProd ? "assets/[name]-[hash].js" : "assets/[name].js",
+        assetFileNames: isProd ? "assets/[name]-[hash][extname]" : "assets/[name][extname]",
+      },
+    },
+  },
+  optimizeDeps: {
+    include: ["react", "react-dom", "framer-motion", "recharts", "wouter"],
   },
   server: {
     port,

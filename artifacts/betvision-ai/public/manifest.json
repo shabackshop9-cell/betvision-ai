@@ -1,0 +1,59 @@
+{
+  "name": "BetVision AI",
+  "short_name": "BetVision",
+  "description": "AI-powered sports betting analytics — real-time predictions, live market odds, value bet detection.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "categories": ["sports", "finance", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Home",
+      "description": "View your betting command center",
+      "url": "/",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "AI Predictions",
+      "short_name": "Picks",
+      "description": "Browse AI-generated predictions",
+      "url": "/predictions",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Bet Tracker",
+      "short_name": "Bets",
+      "description": "Track and settle your bets",
+      "url": "/bets",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Analytics",
+      "short_name": "Stats",
+      "description": "Performance analytics and P&L",
+      "url": "/analytics",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/opengraph.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "BetVision AI Dashboard"
+    }
+  ]
+}

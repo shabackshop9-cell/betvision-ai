@@ -1,3 +1,24 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+  <rect width="180" height="180" rx="40" fill="#070B14"/>
+  <rect width="180" height="180" rx="40" fill="url(#bg_grad)" opacity="0.7"/>
+  <path d="M104 22L52 98H84L74 158L132 76H98L104 22Z" fill="url(#bolt_grad)" filter="url(#glow)"/>
+  <path d="M104 22L52 98H84L74 158L132 76H98L104 22Z" fill="url(#bolt_hi)" opacity="0.35"/>
+  <defs>
+    <linearGradient id="bg_grad" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00FF87" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="bolt_grad" x1="92" y1="22" x2="92" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00FF87"/>
+      <stop offset="100%" stop-color="#00CC6A"/>
+    </linearGradient>
+    <linearGradient id="bolt_hi" x1="92" y1="22" x2="92" y2="158" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#00FF87" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
 </svg>

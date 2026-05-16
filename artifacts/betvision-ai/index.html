@@ -1,24 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>BetVision AI</title>
-    <meta name="description" content="BetVision AI — built on Replit. Update this description to reflect the app." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Primary SEO -->
+    <title>BetVision AI — AI-Powered Sports Betting Analytics</title>
+    <meta name="description" content="Real-time AI predictions with 80%+ accuracy. Live market odds comparison, value bet detection, performance analytics, and a futuristic AI analyst interface for Football, Basketball, and Tennis." />
+    <meta name="keywords" content="sports betting analytics, AI predictions, value bets, live odds, bet tracker, win rate" />
+    <meta name="author" content="BetVision AI" />
     <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="BetVision AI" />
-    <meta property="og:description" content="BetVision AI — built on Replit. Update this description to reflect the app." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BetVision AI" />
-    <meta name="twitter:description" content="BetVision AI — built on Replit. Update this description to reflect the app." />
+    <meta name="theme-color" content="#070B14" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BetVision AI" />
+
+    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BetVision AI" />
+    <meta property="og:title" content="BetVision AI — AI-Powered Sports Betting Analytics" />
+    <meta property="og:description" content="Real-time AI predictions with 80%+ accuracy. Live market odds, value bet detection, and deep performance analytics." />
+    <meta property="og:image" content="/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BetVision AI — AI-Powered Sports Betting Analytics" />
+    <meta name="twitter:description" content="Real-time AI predictions with 80%+ accuracy. Live market odds, value bet detection, and deep performance analytics." />
+    <meta name="twitter:image" content="/opengraph.jpg" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "BetVision AI",
+      "description": "AI-powered sports betting analytics platform with real-time predictions, market odds comparison, and performance tracking.",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Web",
+      "featureList": ["AI Predictions", "Live Market Odds", "Value Bet Detection", "Bet Tracker", "Performance Analytics"]
+    }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Prevent flash of white -->
+    <style>html,body{background:#070B14;color:#e2e8f0;margin:0;padding:0}#root{min-height:100vh}</style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#070B14;color:#e2e8f0;font-family:Inter,sans-serif;text-align:center;padding:2rem">
+        <div><h1 style="color:#00FF87;margin-bottom:1rem">BetVision AI</h1><p>Please enable JavaScript to use BetVision AI.</p></div>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
